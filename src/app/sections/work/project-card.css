@@ -1,0 +1,125 @@
+:host {
+  display: block;
+  border-radius: 24px;
+}
+
+:host(.big) {
+  grid-row: span 2;
+}
+
+/* Tilted from ProjectCard.leanTowardsPointer(). */
+.proj-in {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 14px 14px 26px;
+  border-radius: 24px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  transition:
+    transform 0.3s ease-out,
+    border-color 0.3s;
+}
+
+:host(:hover) .proj-in {
+  border-color: var(--line-2);
+}
+
+/* Soft highlight that follows the cursor; `--sx`/`--sy` are set from the component. */
+.proj-in::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    520px circle at var(--sx, 50%) var(--sy, 50%),
+    rgba(255, 255, 255, 0.06),
+    transparent 45%
+  );
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+:host(:hover) .proj-in::after {
+  opacity: 1;
+}
+
+.proj-info {
+  display: grid;
+  gap: 9px;
+  padding: 0 12px;
+}
+
+.proj-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Keeps the category on the right for projects without a "Sample" badge. */
+.proj-meta .when {
+  margin-left: auto;
+}
+
+.sample {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--lime);
+  border: 1px dashed rgba(198, 244, 50, 0.5);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+h3 {
+  font-family: var(--display);
+  font-size: 25px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+p {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.tags {
+  margin-top: 6px;
+}
+
+.proj-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.proj-arrow {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+  background: rgba(10, 10, 13, 0.75);
+  border: 1px solid var(--line-2);
+  transition:
+    transform 0.4s var(--ease),
+    background 0.3s,
+    color 0.3s;
+}
+
+:host(:hover) .proj-arrow {
+  transform: rotate(45deg);
+  background: var(--lime);
+  color: #0a0b05;
+}
+
+@media (max-width: 980px) {
+  :host(.big) {
+    grid-row: auto;
+  }
+}

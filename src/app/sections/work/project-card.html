@@ -1,0 +1,22 @@
+<div #inner class="proj-in">
+  <app-project-visual [kind]="project().visual" />
+
+  <div class="proj-info">
+    <div class="proj-meta">
+      @if (project().sample) {
+        <span class="sample">Sample</span>
+      }
+      <span class="when">{{ project().kind }}</span>
+    </div>
+    <div class="proj-title">
+      <h3>{{ project().title }}</h3>
+      <span class="proj-arrow" aria-hidden="true">↗</span>
+    </div>
+    <p>{{ project().summary }}</p>
+    <div class="tags">
+      @for (tag of project().tags; track tag) {
+        <span class="tag">{{ tag }}</span>
+      }
+    </div>
+  </div>
+</div>

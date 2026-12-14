@@ -1,0 +1,42 @@
+@switch (kind()) {
+  @case ('dashboard') {
+    <div class="m-side"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="m-main">
+      <div class="m-top"><b></b><span></span></div>
+      <div class="m-kpis">
+        @for (width of kpiWidths; track $index) {
+          <div><small></small><b [style.--w]="width + '%'"></b></div>
+        }
+      </div>
+      <div class="m-chart">
+        @for (height of columnHeights; track $index) {
+          <span [style.--h]="height + '%'" [style.--i]="$index"></span>
+        }
+      </div>
+      <div class="m-rows"><i></i><i></i><i></i></div>
+    </div>
+  }
+  @case ('calendar') {
+    <div class="cal">
+      <div class="cal-head">
+        <b></b><span><i></i><i></i></span>
+      </div>
+      <div class="cal-grid">
+        @for (day of calendarDays; track $index) {
+          <i [class]="day"></i>
+        }
+      </div>
+    </div>
+    <div class="cal-pop"><i></i><i></i><b>✓</b></div>
+  }
+  @case ('phone') {
+    <div class="phone">
+      <div class="ph-notch"></div>
+      <div class="ph-row done"><i></i><b></b></div>
+      <div class="ph-row"><i></i><b></b></div>
+      <div class="ph-row done"><i></i><b></b></div>
+      <div class="ph-row"><i></i><b></b></div>
+      <div class="ph-fab">+</div>
+    </div>
+  }
+}

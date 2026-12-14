@@ -1,0 +1,19 @@
+<section class="sec" id="work" appSection>
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <span class="label" appReveal>02 — Selected work</span>
+        <h2 class="sec-title" [appReveal]="80">
+          Recent builds. <span class="dim">More on the way.</span>
+        </h2>
+      </div>
+      <p [appReveal]="160">Sample projects shown for layout. Real ones are on the way.</p>
+    </div>
+
+    <div class="work">
+      @for (project of projects; track project.title; let index = $index) {
+        <a appProjectCard [project]="project" [appReveal]="index * 120"></a>
+      }
+    </div>
+  </div>
+</section>

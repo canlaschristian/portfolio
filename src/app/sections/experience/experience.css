@@ -1,0 +1,222 @@
+:host {
+  display: block;
+}
+
+.xp {
+  display: grid;
+  grid-template-columns: 250px 1fr;
+  gap: 56px;
+  align-items: start;
+}
+
+/* ---------- tabs ---------- */
+.xp-tabs {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--line);
+}
+
+.xp-tab {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 16px 20px;
+  text-align: left;
+  font-family: var(--display);
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--faint);
+  transition:
+    color 0.3s,
+    background 0.3s;
+}
+
+.xp-tab small {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--faint);
+  transition: color 0.3s;
+}
+
+.xp-tab:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.xp-tab[aria-selected='true'] {
+  color: var(--text);
+}
+
+.xp-tab[aria-selected='true'] small {
+  color: var(--lime);
+}
+
+/* The lime line marking the selected tab; sized and moved from Experience.placeIndicator(). */
+.xp-ind {
+  position: absolute;
+  left: -1px;
+  top: 0;
+  width: 2px;
+  height: 0;
+  background: var(--lime);
+  box-shadow: 0 0 14px var(--lime);
+  transition:
+    transform 0.5s var(--ease),
+    height 0.5s var(--ease),
+    width 0.5s var(--ease);
+}
+
+/* ---------- panels: stacked in one grid cell, only the active one visible ---------- */
+.xp-panels {
+  display: grid;
+}
+
+.xp-panel {
+  grid-area: 1 / 1;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  filter: blur(6px);
+  transition:
+    opacity 0.45s var(--ease),
+    transform 0.45s var(--ease),
+    filter 0.45s var(--ease),
+    visibility 0s linear 0.45s;
+}
+
+.xp-panel.active {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  filter: none;
+  transition-delay: 0s;
+}
+
+.xp-role {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+}
+
+.xp-role h3 {
+  font-family: var(--display);
+  font-size: clamp(22px, 2.4vw, 30px);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.xp-role .at {
+  color: var(--lime);
+}
+
+.xp-list {
+  list-style: none;
+  display: grid;
+  gap: 12px;
+  margin: 20px 0 24px;
+}
+
+.xp-list li {
+  position: relative;
+  padding-left: 26px;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.xp-list li::before {
+  content: '▹';
+  position: absolute;
+  left: 0;
+  color: var(--lime);
+}
+
+/* ---------- several roles at one employer: a dashed timeline with a dot per role ---------- */
+.xp-step {
+  position: relative;
+  padding-left: 26px;
+  border-left: 1px dashed var(--line-2);
+}
+
+.xp-step + .xp-step {
+  margin-top: 6px;
+  padding-top: 18px;
+}
+
+.xp-step::before {
+  content: '';
+  position: absolute;
+  left: -5px;
+  top: 12px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 1.5px solid var(--lime);
+}
+
+.xp-step + .xp-step::before {
+  top: 30px;
+  border-color: var(--faint);
+}
+
+.xp-step .xp-list {
+  margin-bottom: 12px;
+}
+
+.xp-step ~ .tags {
+  padding-left: 26px;
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 980px) {
+  .xp {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  /* Tabs become a scrollable row above the panel. */
+  .xp-tabs {
+    flex-direction: row;
+    overflow-x: auto;
+    border-left: none;
+    box-shadow: inset 0 -1px 0 var(--line);
+    scrollbar-width: none;
+  }
+
+  .xp-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .xp-tab {
+    flex: none;
+    padding: 12px 18px;
+  }
+
+  .xp-tab small {
+    display: none;
+  }
+
+  .xp-ind {
+    top: 0;
+    left: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  /* On phones the tabs form a two-column grid. */
+  .xp-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    box-shadow: none;
+  }
+
+  .xp-tab {
+    padding: 13px 16px;
+    box-shadow: inset 0 -1px 0 var(--line);
+  }
+}

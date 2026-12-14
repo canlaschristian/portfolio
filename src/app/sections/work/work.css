@@ -1,0 +1,17 @@
+:host {
+  display: block;
+}
+
+/* The featured card spans both rows on the left; the other two stack on the right. */
+.work {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  grid-template-rows: auto auto;
+  gap: 20px;
+}
+
+@media (max-width: 980px) {
+  .work {
+    grid-template-columns: 1fr;
+  }
+}

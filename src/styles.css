@@ -1,0 +1,377 @@
+/*
+ * Global styles: design tokens, reset, and the pieces shared by several sections
+ * (buttons, tags, section headings, entrance animations, scroll snapping).
+ * Styles that belong to one section live next to that section's component.
+ */
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/jetbrains-mono';
+@import '@fontsource-variable/space-grotesk';
+
+/* ---------- design tokens ---------- */
+:root {
+  --bg: #08080a;
+  --bg-2: #0c0c0f;
+  --panel: #111115;
+  --panel-2: #17171c;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-2: rgba(255, 255, 255, 0.14);
+  --text: #ededf0;
+  --muted: #9b9ba6;
+  --faint: #64646f;
+  --lime: #c6f432;
+  --lime-soft: rgba(198, 244, 50, 0.1);
+  --violet: #c4b5fd;
+  --display: 'Space Grotesk Variable', system-ui, sans-serif;
+  --sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'JetBrains Mono Variable', ui-monospace, Consolas, monospace;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Angle animated by the spinning border of the service cards. */
+@property --a {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* ---------- reset ---------- */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--bg);
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--lime);
+  color: #08080a;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+img {
+  display: block;
+}
+
+:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+
+/* ---------- utilities ---------- */
+.wrap {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+.mono {
+  font-family: var(--mono);
+}
+
+.lime {
+  color: var(--lime);
+}
+
+.dim {
+  color: var(--faint);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- buttons, tags ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-weight: 600;
+  font-size: 14.5px;
+  padding: 13px 22px;
+  border-radius: 999px;
+  white-space: nowrap;
+  transition:
+    transform 0.35s var(--ease),
+    box-shadow 0.35s,
+    background 0.3s,
+    border-color 0.3s,
+    color 0.3s;
+}
+
+.btn-sm {
+  padding: 10px 17px;
+  font-size: 13.5px;
+}
+
+.btn-lg {
+  padding: 16px 26px;
+  font-size: 15px;
+}
+
+.btn-lime {
+  background: var(--lime);
+  color: #0a0b05;
+}
+
+.btn-lime:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 0 0 6px var(--lime-soft),
+    0 14px 40px -12px rgba(198, 244, 50, 0.55);
+}
+
+.btn-ghost {
+  border: 1px solid var(--line-2);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+.arr {
+  display: inline-block;
+  transition: transform 0.35s var(--ease);
+}
+
+.btn:hover .arr {
+  transform: translateX(3px);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--muted);
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.when {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: var(--faint);
+}
+
+/* ---------- sections ---------- */
+.sec {
+  position: relative;
+  padding: 150px 0;
+  scroll-snap-align: start;
+}
+
+.sec-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 48px;
+  margin-bottom: 64px;
+}
+
+.sec-head p {
+  max-width: 330px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--lime);
+}
+
+.label::before {
+  content: '';
+  width: 22px;
+  height: 1px;
+  background: currentColor;
+}
+
+.sec-title {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: clamp(38px, 5.2vw, 68px);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  margin-top: 18px;
+}
+
+.sec-title .dim {
+  display: block;
+}
+
+/* ---------- entrance animations ---------- */
+
+/* Plays once on page load; `--d` staggers the hero elements. */
+.intro {
+  animation: intro 1.1s var(--ease) var(--d, 0ms) backwards;
+}
+
+@keyframes intro {
+  from {
+    opacity: 0;
+    filter: blur(12px);
+    transform: translateY(22px);
+  }
+}
+
+/* Added by the appReveal directive; `.in` arrives when the element scrolls into view. */
+.rv {
+  opacity: 0;
+  filter: blur(10px);
+  transform: translateY(26px);
+  transition:
+    opacity 1s var(--ease),
+    filter 1s var(--ease),
+    transform 1s var(--ease);
+  transition-delay: var(--d, 0ms);
+}
+
+.rv.in {
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+
+/* Blinking cursors: the logo underscore and the two typing carets. */
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 980px) {
+  .sec {
+    padding: 112px 0;
+  }
+
+  .sec-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  .wrap {
+    padding: 0 20px;
+  }
+
+  .sec {
+    padding: 72px 0;
+  }
+}
+
+/*
+ * ---------- section snapping ----------
+ * On desktop with a mouse or trackpad every section fills the screen, and the app adds
+ * `snap-strict` to <html> when each of them actually fits (see App and shared/snap.ts).
+ */
+html.snap-strict {
+  scroll-snap-type: y mandatory;
+}
+
+@media (min-width: 981px) and (hover: hover) and (pointer: fine) {
+  .sec {
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: clamp(84px, 12vh, 120px) 0 clamp(32px, 6vh, 72px);
+  }
+
+  .sec > .wrap {
+    width: 100%;
+  }
+
+  .sec-head {
+    margin-bottom: clamp(32px, 6vh, 64px);
+  }
+
+  .sec-title {
+    font-size: clamp(38px, min(5.2vw, 8.4vh), 68px);
+  }
+}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    transition-delay: 0s !important;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+
+  .intro,
+  .rv {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+  }
+}
+
+/* ---------- without JavaScript ---------- */
+
+/* Nothing can be revealed on scroll, so everything is visible from the start. */
+@media (scripting: none) {
+  .rv {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+}

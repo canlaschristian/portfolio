@@ -1,0 +1,17 @@
+<app-nav />
+
+<main>
+  <app-hero />
+  <app-services />
+  <app-work />
+  <app-experience />
+  <app-stack />
+  <app-contact />
+</main>
+
+<app-footer />
+
+<!-- Its text is only present while a message is showing, so screen readers announce each one. -->
+<div class="toast" role="status" aria-live="polite" [class.show]="toast.visible()">
+  {{ toast.text() }}
+</div>

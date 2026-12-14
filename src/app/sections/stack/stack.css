@@ -1,0 +1,241 @@
+:host {
+  display: block;
+}
+
+/* Logo labels may poke out past the orbit; never let them widen the page. */
+.sec {
+  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+.stack {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 64px;
+  align-items: center;
+}
+
+/* ---------- skills list ---------- */
+.stack-groups {
+  display: grid;
+  gap: 26px;
+  margin-top: 44px;
+}
+
+.stack-groups h3 {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--faint);
+  margin-bottom: 12px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  font-size: 14px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--muted);
+  cursor: default;
+  transition:
+    background 0.25s,
+    color 0.25s,
+    border-color 0.25s;
+}
+
+.chip.hl {
+  background: var(--lime);
+  border-color: var(--lime);
+  color: #0a0b05;
+}
+
+/* ---------- orbit ---------- */
+.orbit {
+  position: relative;
+  width: min(540px, 100%);
+  aspect-ratio: 1;
+  justify-self: end;
+}
+
+.orbit::before {
+  content: '';
+  position: absolute;
+  inset: 18%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(198, 244, 50, 0.1), transparent 65%);
+}
+
+/* Three rings turn at their own speed (`--dur`); the middle one turns the other way. */
+.ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px dashed rgba(255, 255, 255, 0.11);
+  animation: rot var(--dur) linear infinite;
+}
+
+.r1 {
+  inset: 31%;
+  --dur: 26s;
+}
+
+.r2 {
+  inset: 16.5%;
+  --dur: 44s;
+  animation-direction: reverse;
+}
+
+.r3 {
+  inset: 2%;
+  --dur: 64s;
+}
+
+@keyframes rot {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* A logo on a ring. `left`/`top` come from satellitePosition() in stack.ts. */
+.sat {
+  position: absolute;
+  width: 54px;
+  height: 54px;
+  margin: -27px 0 0 -27px;
+}
+
+/* Turns against its ring at the same speed, which keeps the logo upright. */
+.sat-in {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 17px;
+  background: var(--panel-2);
+  border: 1px solid var(--line-2);
+  box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.9);
+  animation: rot var(--dur) linear infinite reverse;
+  transition:
+    border-color 0.25s,
+    box-shadow 0.25s;
+}
+
+.r2 .sat-in {
+  animation-direction: normal;
+}
+
+.sat img {
+  width: 28px;
+  height: 28px;
+}
+
+/* Name tag under a logo, shown while it is lit. */
+.sat em {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translate(-50%, -4px);
+  font-style: normal;
+  font-family: var(--mono);
+  font-size: 11px;
+  white-space: nowrap;
+  color: #0a0b05;
+  background: var(--lime);
+  padding: 3px 8px;
+  border-radius: 6px;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+}
+
+.sat.hl .sat-in {
+  border-color: var(--lime);
+  box-shadow:
+    0 0 0 5px var(--lime-soft),
+    0 0 30px rgba(198, 244, 50, 0.35);
+}
+
+.sat.hl em {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* The orbit holds still under the cursor and while something is lit. */
+.orbit:hover .ring,
+.orbit:hover .sat-in,
+.orbit.paused .ring,
+.orbit.paused .sat-in {
+  animation-play-state: paused;
+}
+
+.core {
+  position: absolute;
+  inset: 41%;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 35% 30%, #1d1d24, #0d0d11);
+  border: 1px solid rgba(198, 244, 50, 0.45);
+  box-shadow:
+    0 0 0 10px rgba(198, 244, 50, 0.05),
+    0 0 70px rgba(198, 244, 50, 0.22);
+  transition: box-shadow 0.3s;
+}
+
+.core img {
+  width: 46%;
+  height: 46%;
+}
+
+.core.hl {
+  box-shadow:
+    0 0 0 12px rgba(198, 244, 50, 0.12),
+    0 0 90px rgba(198, 244, 50, 0.45);
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 980px) {
+  .stack {
+    grid-template-columns: 1fr;
+    gap: 56px;
+  }
+
+  .orbit {
+    justify-self: center;
+  }
+}
+
+@media (max-width: 640px) {
+  .sat {
+    width: 42px;
+    height: 42px;
+    margin: -21px 0 0 -21px;
+  }
+
+  .sat-in {
+    border-radius: 13px;
+  }
+
+  .sat img {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+/* Desktop with mouse or trackpad: keep the orbit inside a screen-high section. */
+@media (min-width: 981px) and (hover: hover) and (pointer: fine) {
+  .orbit {
+    width: min(540px, 100%, 64vh);
+  }
+}

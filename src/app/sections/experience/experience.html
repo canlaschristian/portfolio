@@ -1,0 +1,71 @@
+<section class="sec" id="experience" appSection>
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <span class="label" appReveal>03 — Experience</span>
+        <h2 class="sec-title" [appReveal]="80">
+          Where I've shipped. <span class="dim">5 roles since 2021.</span>
+        </h2>
+      </div>
+    </div>
+
+    <div class="xp" [appReveal]="100">
+      <div class="xp-tabs" role="tablist" aria-label="Companies">
+        <span #indicator class="xp-ind" aria-hidden="true"></span>
+        @for (employer of employers; track employer.id; let index = $index) {
+          <button
+            #tab
+            class="xp-tab"
+            type="button"
+            role="tab"
+            [id]="'t-' + employer.id"
+            [attr.aria-controls]="'p-' + employer.id"
+            [attr.aria-selected]="index === selected()"
+            [tabIndex]="index === selected() ? 0 : -1"
+            (click)="selected.set(index)"
+            (keydown)="onKeydown($event, index)"
+          >
+            {{ employer.name }}<small>{{ employer.years }}</small>
+          </button>
+        }
+      </div>
+
+      <div class="xp-panels">
+        @for (employer of employers; track employer.id; let index = $index) {
+          <div
+            class="xp-panel"
+            role="tabpanel"
+            [id]="'p-' + employer.id"
+            [attr.aria-labelledby]="'t-' + employer.id"
+            [class.active]="index === selected()"
+          >
+            <!-- Several roles at one employer are drawn as steps on a timeline. -->
+            @for (role of employer.roles; track role.title) {
+              <div [class.xp-step]="employer.roles.length > 1">
+                <div class="xp-role">
+                  <h3>
+                    {{ role.title }}
+                    @if ($first) {
+                      <span class="at">&#64; {{ employer.name }}</span>
+                    }
+                  </h3>
+                  <span class="when">{{ role.when }}</span>
+                </div>
+                <ul class="xp-list">
+                  @for (highlight of role.highlights; track highlight) {
+                    <li>{{ highlight }}</li>
+                  }
+                </ul>
+              </div>
+            }
+            <div class="tags">
+              @for (tag of employer.tags; track tag) {
+                <span class="tag">{{ tag }}</span>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</section>

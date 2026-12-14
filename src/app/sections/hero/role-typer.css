@@ -1,0 +1,41 @@
+:host {
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: clamp(19px, 2vw, 26px);
+  letter-spacing: -0.02em;
+  color: var(--muted);
+  white-space: nowrap;
+  min-height: 1.55em;
+}
+
+/* The fixed phrase that stands in for the typed line; see the end of this file. */
+.role-static {
+  display: none;
+}
+
+.role-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin-left: 3px;
+  vertical-align: -0.16em;
+  border-radius: 1px;
+  background: var(--lime);
+  animation: blink 1s steps(1) infinite;
+}
+
+.role-caret.typing {
+  animation: none;
+}
+
+/* Where the line cannot be typed (no JavaScript) or should not be (reduced motion). */
+@media (scripting: none), (prefers-reduced-motion: reduce) {
+  .role-static {
+    display: inline;
+  }
+
+  .role-typed,
+  .role-caret {
+    display: none;
+  }
+}
