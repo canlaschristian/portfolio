@@ -48,13 +48,13 @@ Wording to confirm: the "Promoted" tag on the iRely Application Developer card, 
 A fresh start. It doesn't follow the earlier choices above (light editorial style, dark-mode toggle, logo carousel, motion set). Only the resume facts and the two audiences carry over.
 
 - **Look:** dark only, electric-lime accent. Space Grotesk headlines, Inter body text, JetBrains Mono for small labels (Google Fonts).
-- **Hero:** big name, "Full-stack developer building …" with the last words cycling (.NET APIs → Angular apps → React interfaces → mobile apps). A C# code window types out a `Developer` object, then shows "Build succeeded". The background dot grid lights up and ripples around the cursor, and the code window tilts with it.
-- **"Previously at" band:** Global-health · iRely · B3Advisors · Accenture (names only, no company logos).
+- **Hero:** big name, then a typing line that cycles Full-stack developer → .NET developer → Angular developer → React developer (tech word in lime). Every phrase fits on one line on phones. With reduced motion it shows "Full-stack .NET developer" instead. A C# code window types out a `Developer` object, then shows "Build succeeded". The background dot grid lights up and ripples around the cursor, and the code window tilts with it.
 - **Services:** Backend & APIs · Web apps · End-to-end delivery. Cards get a spinning lime border on hover.
 - **Work:** three placeholder projects marked "Sample", each drawn as a small UI picture (dashboard, booking calendar, mobile app), with no screenshots needed. Swap in real projects later.
 - **Experience:** one tab per company, with a sliding lime marker. iRely shows both roles (Junior → Application Developer).
 - **Stack:** grouped skill chips (Backend / Frontend / Data & tools) next to an orbit of logos with .NET in the centre. Hovering a chip lights up its logo.
 - **Contact:** "Have a project or a role in mind? Let's talk." Email button, copy-email button, LinkedIn, GitHub, CV. The footer shows the local time in Manila.
+- **Scrolling:** on desktop (mouse or trackpad) each scroll glides to the next section, and every section fills the screen with its content centred. Work is taller than the screen, so it scrolls freely and then moves on. This only switches on when every section fits the screen; on short laptop windows the page scrolls normally. Phones and tablets scroll normally too (every section is taller than the screen there), with tighter gaps between sections.
 - No photo, no contact form, no phone number.
 
 To confirm: the playful lines (`OpenToWork = true`, `BuildAsync(yourIdea)`), React shown alongside .NET and Angular, and "3+ years" (counted from Mar 2023).
