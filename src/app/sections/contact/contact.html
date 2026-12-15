@@ -1,24 +1,51 @@
 <section class="sec" id="contact" appSection>
   <div class="wrap">
-    <div class="cta" appReveal (pointermove)="moveGlow($event)">
-      <span class="label" appReveal>05 — Contact</span>
-      <h2>Have a project or a role in mind? <span class="dim">Let's talk.</span></h2>
+    <div class="cta" appReveal appSpotlight>
+      <span class="label" appDecode="06 — Contact"></span>
+      <h2>Have a project or a role in mind? <span class="go">Let's talk.</span></h2>
 
-      <div class="cta-actions">
-        <a class="btn btn-lime btn-lg" [href]="'mailto:' + profile.email"
-          >Email me <span class="arr">→</span></a
-        >
-        <button class="btn btn-ghost btn-lg copy" type="button" (click)="copyEmail()">
-          <span class="sr-only">Copy email address:</span>
-          <span class="mono">{{ profile.email }}</span>
-          <span class="copy-ic" aria-hidden="true">⧉</span>
-        </button>
-      </div>
+      <div class="cta-body">
+        <!-- The ways to get in touch. -->
+        <div>
+          <div class="cta-actions">
+            <a class="btn btn-accent btn-lg" [href]="'mailto:' + profile.email" appMagnet
+              >Email me <svg class="ic arr" aria-hidden="true"><use href="#i-arrow" /></svg
+            ></a>
+            <button class="btn btn-ghost btn-lg copy" type="button" (click)="copyEmail()">
+              <span class="sr-only">Copy email address:</span>
+              <span class="mono">{{ profile.email }}</span>
+              <svg class="ic" aria-hidden="true"><use href="#i-copy" /></svg>
+            </button>
+          </div>
 
-      <div class="cta-links">
-        <a [href]="profile.linkedin" target="_blank" rel="noopener">LinkedIn ↗</a>
-        <a [href]="profile.github" target="_blank" rel="noopener">GitHub ↗</a>
-        <a [appDownloadLink]="profile.cvUrl">Download CV ↓</a>
+          <div class="links cta-links">
+            <a [href]="profile.linkedin" target="_blank" rel="noopener"
+              >LinkedIn <svg class="ic" aria-hidden="true"><use href="#i-out" /></svg
+            ></a>
+            <a [href]="profile.github" target="_blank" rel="noopener"
+              >GitHub <svg class="ic" aria-hidden="true"><use href="#i-out" /></svg
+            ></a>
+            <a [appDownloadLink]="profile.cvUrl"
+              >Download CV <svg class="ic" aria-hidden="true"><use href="#i-down" /></svg
+            ></a>
+          </div>
+        </div>
+
+        <!-- Three facts someone about to write would ask for. -->
+        <dl class="cta-facts">
+          <div>
+            <dt>Open to</dt>
+            <dd>Freelance and full-time work</dd>
+          </div>
+          <div>
+            <dt>Based in</dt>
+            <dd>{{ profile.location }} · GMT+8</dd>
+          </div>
+          <div>
+            <dt>Local time</dt>
+            <dd><app-local-time /></dd>
+          </div>
+        </dl>
       </div>
     </div>
   </div>

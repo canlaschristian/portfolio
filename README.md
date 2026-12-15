@@ -1,8 +1,8 @@
 # Portfolio
 
-Christian Canlas's one-page portfolio: hero, services, selected work, experience, stack and contact.
+Christian Canlas's one-page portfolio: hero, about, services, selected work, experience, stack and contact.
 
-It is built with Angular 22 and prerendered to static files, so it can be hosted anywhere that serves HTML. The design it implements is `docs/design/mockup-landing.html`.
+It is built with Angular 22 and prerendered to static files, so it can be hosted anywhere that serves HTML. The design it implements is `docs/design/mockup-landing-v2.html`.
 
 ## Commands
 
@@ -23,12 +23,13 @@ Most text and links live in `src/app/content/`:
 | File            | What it holds                                             |
 | --------------- | --------------------------------------------------------- |
 | `profile.ts`    | Name, email, location, GitHub and LinkedIn links, CV file |
+| `about.ts`      | The About paragraph and the four "How I work" tiles       |
 | `services.ts`   | The three "What I build" cards                            |
 | `projects.ts`   | The project cards                                         |
 | `experience.ts` | Employers, roles, dates and bullet points                 |
 | `stack.ts`      | Skill chips and the logos in the orbit                    |
 
-The rest is in the section it belongs to, under `src/app/sections/`: each section's heading is in its `.html` file, and the hero's wording, typed roles and code snippet are in `hero/`. The line "5 roles since 2021." in `experience/experience.html` is plain text, so update it when the experience changes.
+The rest is in the section it belongs to, under `src/app/sections/`: each section's heading is in its `.html` file, and the hero's wording, typed roles and code snippet are in `hero/`. The figures in `about/about.html` ("3+" years, "2021") and the line "Five roles, each a step up." in `experience/experience.html` are plain text, so update them when the experience changes.
 
 Two things are still placeholders:
 

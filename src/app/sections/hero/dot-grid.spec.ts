@@ -156,14 +156,47 @@ describe('DotGrid', () => {
     expect(context.lit).toBe(0);
   });
 
+  it('sends one ring across the grid as the page arrives', () => {
+    create();
+
+    wait(699);
+    expect(context.lit).toBe(0);
+
+    wait(160);
+    expect(context.lit).toBeGreaterThan(0);
+  });
+
   it('sends a ripple out from a click, which dies away after 1.7 seconds', () => {
     create();
+    wait(2500); // the ring that greets the visitor has passed
 
     area().dispatchEvent(new PointerEvent('pointerdown', { clientX: 260, clientY: 150 }));
     wait(160);
     expect(context.lit).toBeGreaterThan(0);
 
     wait(1700);
+    expect(context.lit).toBe(0);
+  });
+
+  it('rests as plain dots when it stops, with no glow left behind', () => {
+    create();
+    area().dispatchEvent(new PointerEvent('pointermove', { clientX: 260, clientY: 150 }));
+    wait(160);
+    expect(context.lit).toBeGreaterThan(0);
+
+    setRunning(false);
+
+    expect(context.lit).toBe(0);
+  });
+
+  it('skips the greeting ring while it is not running', () => {
+    create();
+    setRunning(false);
+
+    wait(700);
+    setRunning(true);
+    wait(160);
+
     expect(context.lit).toBe(0);
   });
 

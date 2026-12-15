@@ -4,6 +4,7 @@ describe('copyText', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
+    document.body.replaceChildren();
   });
 
   it('writes the text to the system clipboard', async () => {
@@ -12,9 +13,10 @@ describe('copyText', () => {
       clipboard: { writeText: async (text: string) => void written.push(text) },
     });
 
-    await copyText('hello@example.com');
+    const copied = await copyText('hello@example.com');
 
     expect(written).toEqual(['hello@example.com']);
+    expect(copied).toBe(true);
   });
 
   describe('where the clipboard API is refused or missing', () => {
@@ -40,14 +42,38 @@ describe('copyText', () => {
     });
 
     it('copies through a temporary text field instead', async () => {
-      await copyText('hello@example.com');
+      const worked = await copyText('hello@example.com');
 
       expect(copied).toEqual(['hello@example.com']);
+      expect(worked).toBe(true);
     });
 
     it('removes the temporary text field afterwards', async () => {
       await copyText('hello@example.com');
 
+      expect(document.querySelector('textarea')).toBeNull();
+    });
+
+    it('hands the focus back to the button that asked for the copy', async () => {
+      const button = document.createElement('button');
+      document.body.append(button);
+      button.focus();
+
+      await copyText('hello@example.com');
+
+      expect(document.activeElement).toBe(button);
+    });
+
+    it('says so when the browser refuses that as well', async () => {
+      document.execCommand = () => false;
+
+      expect(await copyText('hello@example.com')).toBe(false);
+    });
+
+    it('says so when the browser cannot copy at all', async () => {
+      delete (document as Partial<Document>).execCommand;
+
+      expect(await copyText('hello@example.com')).toBe(false);
       expect(document.querySelector('textarea')).toBeNull();
     });
   });

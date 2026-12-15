@@ -14,7 +14,7 @@
   scroll-snap-align: start;
 }
 
-/* ---------- background: dot grid, two drifting glows, fade into the page ---------- */
+/* ---------- background: dots that light up under the pointer, two drifting glows, a fade into the page ---------- */
 .dots {
   position: absolute;
   top: 0;
@@ -24,32 +24,32 @@
   mask-image: radial-gradient(ellipse 75% 70% at 50% 45%, #000 35%, transparent 90%);
 }
 
-.hero::before {
-  content: '';
-  position: absolute;
-  z-index: -2;
-  width: 880px;
-  height: 880px;
-  right: -220px;
-  top: -260px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(198, 244, 50, 0.13), transparent 62%);
-  animation: drift 16s ease-in-out infinite alternate;
-  pointer-events: none;
-}
-
+.hero::before,
 .hero::after {
   content: '';
   position: absolute;
   z-index: -2;
+  border-radius: 50%;
+  animation: drift 16s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+.hero::before {
+  width: 880px;
+  height: 880px;
+  right: -220px;
+  top: -260px;
+  background: radial-gradient(circle, rgb(var(--accent-rgb) / 0.13), transparent 62%);
+}
+
+.hero::after {
   width: 700px;
   height: 700px;
   left: -260px;
   bottom: -320px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(167, 139, 250, 0.1), transparent 62%);
-  animation: drift 20s ease-in-out infinite alternate-reverse;
-  pointer-events: none;
+  background: radial-gradient(circle, rgb(var(--second-rgb) / 0.1), transparent 62%);
+  animation-duration: 20s;
+  animation-direction: alternate-reverse;
 }
 
 @keyframes drift {
@@ -72,7 +72,7 @@
 .hero .wrap {
   width: 100%;
   display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   gap: 64px;
   align-items: center;
 }
@@ -88,7 +88,7 @@
   padding: 7px 14px 7px 12px;
   border: 1px solid var(--line-2);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.03);
+  background: rgb(255 255 255 / 0.03);
 }
 
 .pulse {
@@ -96,7 +96,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--lime);
+  background: rgb(var(--ok-rgb));
   flex: none;
 }
 
@@ -105,7 +105,7 @@
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  border: 1.5px solid var(--lime);
+  border: 1.5px solid rgb(var(--ok-rgb));
   animation: ping 2s var(--ease) infinite;
 }
 
@@ -117,12 +117,34 @@
 }
 
 .hero h1 {
-  font-family: var(--display);
   font-weight: 700;
   font-size: var(--fs-hero);
   line-height: 0.98;
   letter-spacing: -0.04em;
   margin: 28px 0 24px;
+}
+
+/* Each line of the name rises out of its own clipped box. */
+.hero h1 .line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+
+.hero h1 .line > span {
+  display: block;
+  animation: rise 0.95s var(--ease) var(--d, 0ms) backwards;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(108%);
+  }
+}
+
+.hero h1 .stop {
+  color: var(--accent);
 }
 
 .hero-sub {
@@ -140,29 +162,20 @@
   margin-top: 36px;
 }
 
+/* A row of `.links`, see styles.css. */
 .hero-links {
-  display: flex;
   gap: 24px;
   margin-top: 30px;
-  font-family: var(--mono);
-  font-size: var(--fs-small);
   color: var(--faint);
-}
-
-.hero-links a {
-  transition: color 0.25s;
-}
-
-.hero-links a:hover {
-  color: var(--lime);
 }
 
 /* ---------- code window with floating logos ---------- */
 .code-col {
   perspective: 1400px;
+  min-width: 0;
 }
 
-/* Rotated from Hero.leanCodeWindowTowardsPointer(). */
+/* Rotated from Hero.leanCodeWindowTowardsPointer(); the logo chips float in front of it. */
 .code-tilt {
   position: relative;
   transform-style: preserve-3d;
@@ -182,9 +195,9 @@
   width: 100%;
   height: 100%;
   border-radius: 18px;
-  background: rgba(23, 23, 29, 0.92);
+  background: rgb(23 23 29 / 0.92);
   border: 1px solid var(--line-2);
-  box-shadow: 0 18px 40px -14px rgba(0, 0, 0, 0.9);
+  box-shadow: 0 18px 40px -14px rgb(0 0 0 / 0.9);
   animation: bob 5s ease-in-out infinite;
 }
 
@@ -199,7 +212,7 @@
 }
 
 .fc2 {
-  top: 42%;
+  top: 40%;
   right: -26px;
 }
 
@@ -208,7 +221,7 @@
 }
 
 .fc3 {
-  bottom: 36px;
+  bottom: 84px;
   left: -28px;
 }
 
@@ -222,46 +235,14 @@
   }
 }
 
-/* ---------- scroll hint ---------- */
-.scroll-hint {
-  position: absolute;
-  left: 50%;
-  bottom: 26px;
-  margin-left: -11px;
-  width: 22px;
-  height: 34px;
-  border: 1.5px solid var(--line-2);
-  border-radius: 12px;
-  display: flex;
-  justify-content: center;
-  padding-top: 6px;
-}
-
-.scroll-hint span {
-  width: 3px;
-  height: 7px;
-  border-radius: 2px;
-  background: var(--lime);
-  animation: wheel 1.8s var(--ease) infinite;
-}
-
-@keyframes wheel {
-  0% {
-    transform: none;
-    opacity: 1;
-  }
-
-  75% {
-    transform: translateY(11px);
-    opacity: 0;
-  }
-
-  100% {
-    opacity: 0;
-  }
-}
-
 /* ---------- responsive ---------- */
+@media (max-width: 1080px) {
+  /* Keeps the logo on the right edge of the code window inside the screen. */
+  .fc2 {
+    right: -8px;
+  }
+}
+
 @media (max-width: 980px) {
   /*
    * minmax(0, …) and not a plain 1fr: a 1fr column is never narrower than its widest
@@ -269,11 +250,28 @@
    */
   .hero .wrap {
     grid-template-columns: minmax(0, 1fr);
-    gap: 64px;
   }
 
+  /* The code window sits under the text here, with its three logos down its right side. */
   .code-col {
     max-width: 540px;
+  }
+
+  .fc1 {
+    top: -28px;
+    left: auto;
+    right: 76px;
+  }
+
+  .fc2 {
+    top: 32%;
+    right: -28px;
+  }
+
+  .fc3 {
+    bottom: 96px;
+    left: auto;
+    right: -22px;
   }
 }
 
@@ -297,8 +295,9 @@
   }
 
   .fc1 {
-    left: -8px;
     top: -20px;
+    left: -8px;
+    right: auto;
   }
 
   .fc2 {
@@ -307,19 +306,17 @@
   }
 
   .fc3 {
-    left: -10px;
+    display: none;
+  }
+
+  .hero-ctas .btn {
+    flex: 1 1 100%;
   }
 }
 
 /* Desktop with mouse or trackpad: the hero is one of the snapping, screen-high sections. */
 @media (min-width: 981px) and (hover: hover) and (pointer: fine) {
   .hero {
-    padding: clamp(84px, 14vh, 130px) 0 clamp(40px, 10vh, 110px);
-  }
-}
-
-@media (max-height: 760px) {
-  .scroll-hint {
-    display: none;
+    padding: clamp(84px, 14vh, 130px) 0 clamp(24px, calc(20vh - 95px), 110px);
   }
 }

@@ -45,15 +45,15 @@ describe('Nav', () => {
     it('links to each section of the page', () => {
       const targets = [...el.querySelectorAll('.nav-links a')].map((a) => a.getAttribute('href'));
 
-      expect(targets).toEqual(['#services', '#work', '#experience', '#stack']);
+      expect(targets).toEqual(['#about', '#services', '#work', '#experience', '#stack']);
     });
 
-    it('highlights the link of the section being read', async () => {
+    it('marks the link of the section being read as the current one', async () => {
       tracker.active.set('work');
       await fixture.whenStable();
 
-      expect(link('Work').classList.contains('active')).toBe(true);
-      expect(link('Services').classList.contains('active')).toBe(false);
+      expect(link('Work').getAttribute('aria-current')).toBe('true');
+      expect(link('Services').hasAttribute('aria-current')).toBe(false);
     });
 
     it('slides the pill in behind the highlighted link', async () => {
@@ -82,7 +82,7 @@ describe('Nav', () => {
       await fixture.whenStable();
 
       expect(pill().style.opacity).toBe('0');
-      expect(el.querySelector('.nav-links a.active')).toBeNull();
+      expect(el.querySelector('.nav-links a[aria-current]')).toBeNull();
     });
   });
 
@@ -180,7 +180,19 @@ describe('Nav', () => {
     it('lists every section plus contact', () => {
       const targets = [...menu().querySelectorAll('a')].map((a) => a.getAttribute('href'));
 
-      expect(targets).toEqual(['#services', '#work', '#experience', '#stack', '#contact']);
+      expect(targets).toEqual([
+        '#about',
+        '#services',
+        '#work',
+        '#experience',
+        '#stack',
+        '#contact',
+      ]);
+    });
+
+    it('is a navigation landmark of its own, told apart from the bar by its name', () => {
+      expect(menu().tagName).toBe('NAV');
+      expect(menu().getAttribute('aria-label')).toBe('Menu');
     });
 
     it('closes after a link is chosen', async () => {

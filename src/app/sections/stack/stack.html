@@ -1,38 +1,44 @@
 <section class="sec" id="stack" appSection>
   <div class="wrap stack">
     <div class="stack-copy">
-      <span class="label" appReveal>04 — Stack</span>
+      <span class="label" appReveal appDecode="05 — Stack"></span>
       <h2 class="sec-title" [appReveal]="80">
         My stack. <span class="dim">.NET at the core.</span>
       </h2>
 
       <div class="stack-groups">
-        @for (group of groups; track group.title; let index = $index) {
-          <div [appReveal]="120 + index * 90">
-            <h3>{{ group.title }}</h3>
-            <div class="chips">
+        @for (group of groups; track group.title) {
+          <div [appReveal]="120 + $index * 90">
+            <h3 class="sub">{{ group.title }}</h3>
+            <ul class="chips">
               @for (chip of group.chips; track chip.label) {
-                <span
-                  class="chip"
-                  [class.hl]="isLit(chip.logos)"
-                  (mouseenter)="highlighted.set(chip.logos)"
-                  (mouseleave)="highlighted.set([])"
-                  >{{ chip.label }}</span
-                >
+                <li>
+                  <button
+                    class="chip"
+                    type="button"
+                    [class.hl]="isLit(chip.logos)"
+                    (pointerenter)="light(chip.logos)"
+                    (focus)="light(chip.logos)"
+                    (click)="light(chip.logos)"
+                    (pointerleave)="dim()"
+                    (blur)="dim()"
+                  >
+                    <!-- Shown where the orbit is not: on screens too narrow for it. -->
+                    @for (logo of chip.logos; track logo) {
+                      <img class="lg" [ngSrc]="iconUrl(logo)" width="16" height="16" alt="" />
+                    }
+                    {{ chip.label }}
+                  </button>
+                </li>
               }
-            </div>
+            </ul>
           </div>
         }
       </div>
     </div>
 
     <!-- Decorative: every technology in it is already named in the list beside it. -->
-    <div
-      class="orbit"
-      aria-hidden="true"
-      [appReveal]="150"
-      [class.paused]="highlighted().length > 0"
-    >
+    <div class="orbit" aria-hidden="true" [appReveal]="150" [class.paused]="lit().length > 0">
       @for (ring of rings; track ring.className) {
         <div class="ring" [class]="ring.className">
           @for (satellite of ring.satellites; track satellite.key) {
@@ -41,11 +47,11 @@
               [class.hl]="isLit([satellite.key])"
               [style.left]="satellite.left"
               [style.top]="satellite.top"
-              (mouseenter)="highlighted.set([satellite.key])"
-              (mouseleave)="highlighted.set([])"
+              (pointerenter)="light([satellite.key])"
+              (pointerleave)="dim()"
             >
               <span class="sat-in">
-                <img [ngSrc]="satellite.icon" width="28" height="28" alt="" />
+                <img class="lg" [ngSrc]="satellite.icon" width="28" height="28" alt="" />
                 <em>{{ satellite.label }}</em>
               </span>
             </span>
@@ -55,10 +61,10 @@
       <div
         class="core"
         [class.hl]="isLit([core.key])"
-        (mouseenter)="highlighted.set([core.key])"
-        (mouseleave)="highlighted.set([])"
+        (pointerenter)="light([core.key])"
+        (pointerleave)="dim()"
       >
-        <img [ngSrc]="core.icon" width="64" height="64" alt="" />
+        <img class="lg" [ngSrc]="core.icon" width="64" height="64" alt="" />
       </div>
     </div>
   </div>

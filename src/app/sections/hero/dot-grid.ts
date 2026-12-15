@@ -20,6 +20,10 @@ const GLOW_RADIUS = 170;
 const RIPPLE_WIDTH = 24;
 const RIPPLE_SPEED = 0.5;
 const RIPPLE_MS = 1700;
+/** One ring crosses the grid as the page arrives: this long after it starts, from this spot. */
+const ARRIVAL_MS = 700;
+const ARRIVAL_X = 0.72;
+const ARRIVAL_Y = 0.46;
 /** A dot lit more weakly than this is drawn as a resting dot. */
 const LIT_THRESHOLD = 0.03;
 /** How long the window must stop resizing before the grid is measured again. */
@@ -44,8 +48,8 @@ export function gridPoints(width: number, height: number, gap: number): number[]
 }
 
 /**
- * The hero's background: a grid of faint dots that shimmer, glow lime around the
- * pointer and ripple outwards from a click.
+ * The hero's background: a grid of faint dots that shimmer, glow in the accent colour
+ * around the pointer and ripple outwards from a click.
  *
  * Put it on a canvas. It covers, and listens to the pointer on, the canvas's parent.
  */
@@ -53,7 +57,10 @@ export function gridPoints(width: number, height: number, gap: number): number[]
   selector: 'canvas[appDotGrid]',
 })
 export class DotGrid {
-  /** Set to false to stop animating, e.g. while the canvas is scrolled out of view. */
+  /**
+   * Set to false to stop animating: while the canvas is scrolled out of view, or while
+   * the visitor has paused motion. The grid then rests as plain dots.
+   */
   readonly running = input(true);
 
   private readonly canvas = inject<ElementRef<HTMLCanvasElement>>(ElementRef).nativeElement;
@@ -77,12 +84,16 @@ export class DotGrid {
   private ripples: Ripple[] = [];
   /** Id of the queued animation frame, or 0 while nothing is queued. */
   private frame = 0;
+  /** The accent colour as "r,g,b", read from the page's `--accent-rgb`. */
+  private accent = '198,244,50';
 
   constructor() {
     afterNextRender(() => this.start());
     afterRenderEffect(() => {
       if (this.running()) {
         this.animate();
+      } else {
+        this.rest();
       }
     });
   }
@@ -92,6 +103,11 @@ export class DotGrid {
     this.context = this.canvas.getContext('2d');
     if (!this.context) {
       return;
+    }
+
+    const accent = this.view.getComputedStyle(this.canvas).getPropertyValue('--accent-rgb');
+    if (accent.trim()) {
+      this.accent = accent.trim().replace(/\s+/g, ',');
     }
 
     this.measure();
@@ -138,6 +154,17 @@ export class DotGrid {
       this.ripples.push({ ...position(event), start: performance.now() });
     });
 
+    const arrival = setTimeout(() => {
+      if (this.running()) {
+        this.ripples.push({
+          x: this.width * ARRIVAL_X,
+          y: this.height * ARRIVAL_Y,
+          start: performance.now(),
+        });
+      }
+    }, ARRIVAL_MS);
+    this.destroyRef.onDestroy(() => clearTimeout(arrival));
+
     this.animate();
   }
 
@@ -162,6 +189,19 @@ export class DotGrid {
     if (this.context && !this.frame && !this.reducedMotion) {
       this.frame = requestAnimationFrame(this.draw);
     }
+  }
+
+  /** Stops, and leaves one still frame of plain dots: no glow, no ripples. */
+  private rest(): void {
+    if (!this.context || this.reducedMotion) {
+      return;
+    }
+    cancelAnimationFrame(this.frame);
+    this.frame = 0;
+    this.glow = 0;
+    this.glowTarget = 0;
+    this.ripples = [];
+    this.draw(performance.now());
   }
 
   private readonly draw = (time: number): void => {
@@ -207,7 +247,7 @@ export class DotGrid {
       context.fill(path);
     });
 
-    // Lit dots turn lime, grow, and are pushed away from the centre of the glow.
+    // Lit dots take the accent colour, grow, and are pushed away from the centre of the glow.
     for (let i = 0; i < lit.length; i += 6) {
       const strength = lit[i + 2];
       const distance = lit[i + 3];
@@ -215,7 +255,7 @@ export class DotGrid {
       const x = lit[i] + (distance ? (lit[i + 4] / distance) * push : 0);
       const y = lit[i + 1] + (distance ? (lit[i + 5] / distance) * push : 0);
 
-      context.fillStyle = `rgba(198,244,50,${(0.2 + strength * 0.8).toFixed(3)})`;
+      context.fillStyle = `rgba(${this.accent},${(0.2 + strength * 0.8).toFixed(3)})`;
       context.beginPath();
       context.arc(x, y, 0.9 + strength * 1.9, 0, Math.PI * 2);
       context.fill();

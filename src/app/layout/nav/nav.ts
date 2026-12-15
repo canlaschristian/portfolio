@@ -10,6 +10,7 @@ import {
   viewChild,
   viewChildren,
 } from '@angular/core';
+import { Magnet } from '../../shared/pointer';
 import { SectionTracker } from '../../shared/section-tracker';
 
 interface NavLink {
@@ -19,6 +20,7 @@ interface NavLink {
 }
 
 const SECTION_LINKS: readonly NavLink[] = [
+  { id: 'about', label: 'About' },
   { id: 'services', label: 'Services' },
   { id: 'work', label: 'Work' },
   { id: 'experience', label: 'Experience' },
@@ -28,6 +30,7 @@ const SECTION_LINKS: readonly NavLink[] = [
 /** The floating navigation bar, the scroll progress line above it and the mobile menu. */
 @Component({
   selector: 'app-nav',
+  imports: [Magnet],
   templateUrl: './nav.html',
   styleUrl: './nav.css',
   host: {

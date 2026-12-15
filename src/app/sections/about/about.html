@@ -1,0 +1,52 @@
+<section class="sec" id="about" appSection>
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <span class="label" appReveal appDecode="01 — About"></span>
+        <h2 class="sec-title" [appReveal]="80">
+          From reviewing apps <span class="dim">to building them.</span>
+        </h2>
+      </div>
+    </div>
+
+    <!--
+      One span per word, so each can light up on its own. `&ngsp;` is a space that Angular
+      keeps: it drops plain white space between elements.
+    -->
+    <p #statement class="statement">
+      @for (word of words; track $index) {
+        <span class="w" [class.on]="$index < lit()">{{ word }}</span>&ngsp;
+      }
+    </p>
+    <dl class="facts" [appReveal]="120">
+      <div class="fact">
+        <dt>years building full-stack apps</dt>
+        <dd appDecode="3+" digitsOnly></dd>
+      </div>
+      <div class="fact">
+        <dt>started in tech</dt>
+        <dd appDecode="2021" digitsOnly></dd>
+      </div>
+      <div class="fact">
+        <dt>in {{ profile.location }} right now · GMT+8</dt>
+        <dd><app-local-time /></dd>
+      </div>
+    </dl>
+
+    <h3 class="sub" appReveal>How I work</h3>
+    <ul class="traits">
+      @for (trait of traits; track trait.title) {
+        <li [appReveal]="$index * 80">
+          <article class="trait" appSpotlight>
+            <span class="trait-ic"
+              ><svg class="ic" aria-hidden="true"><use [attr.href]="'#i-' + trait.icon" /></svg
+            ></span>
+            <h4>{{ trait.title }}</h4>
+            <p>{{ trait.text }}</p>
+            <small>From {{ trait.from }}</small>
+          </article>
+        </li>
+      }
+    </ul>
+  </div>
+</section>

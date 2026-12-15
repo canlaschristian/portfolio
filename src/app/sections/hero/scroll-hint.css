@@ -1,0 +1,45 @@
+/* The outline of a mouse, at the bottom of the hero and in the middle. */
+:host {
+  display: none;
+  position: absolute;
+  left: 50%;
+  bottom: 26px;
+  margin-left: -11px;
+  width: 22px;
+  height: 34px;
+  border: 1.5px solid var(--line-2);
+  border-radius: 12px;
+  justify-content: center;
+  padding-top: 6px;
+}
+
+/* Its wheel. */
+span {
+  width: 3px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--accent);
+  animation: wheel 1.8s var(--ease) infinite;
+}
+
+@keyframes wheel {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+
+  75% {
+    transform: translateY(11px);
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (min-height: 761px) {
+  :host {
+    display: flex;
+  }
+}

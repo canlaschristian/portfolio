@@ -11,135 +11,106 @@ describe('RoleTyper', () => {
     fixture.detectChanges();
   }
 
-  function create(options: { reducedMotion?: boolean; active?: boolean } = {}): void {
+  function create(options: { reducedMotion?: boolean; prerendering?: boolean } = {}): void {
+    // The flag by which Angular knows it is prerendering; it then runs no after-render work.
+    vi.stubGlobal('ngServerMode', options.prerendering ?? false);
     TestBed.configureTestingModule({
       providers: [{ provide: REDUCED_MOTION, useValue: options.reducedMotion ?? false }],
     });
     fixture = TestBed.createComponent(RoleTyper);
-    fixture.componentRef.setInput('active', options.active ?? true);
     fixture.detectChanges();
   }
 
-  const typed = () => fixture.nativeElement.querySelector('.role-typed') as HTMLElement;
-  const caret = () => fixture.nativeElement.querySelector('.role-caret') as HTMLElement;
+  const host = () => fixture.nativeElement as HTMLElement;
+  const typed = () => host().querySelector('.role-typed') as HTMLElement;
+  const caret = () => host().querySelector('.role-caret') as HTMLElement;
 
-  beforeEach(() => {
-    vi.useFakeTimers();
-    // With no jitter every typed character takes exactly 55 ms.
-    vi.spyOn(Math, 'random').mockReturnValue(0);
-  });
-
+  beforeEach(() => vi.useFakeTimers());
   afterEach(() => {
     vi.useRealTimers();
-    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
-  it('gives screen readers one steady description instead of the animation', () => {
+  it('gives screen readers the role in one piece instead of the animation', () => {
     create();
 
-    expect(fixture.nativeElement.querySelector('.sr-only').textContent).toBe(
-      'Full-stack developer: .NET, Angular and React',
-    );
+    expect(host().querySelector('.sr-only')!.textContent).toBe('Full-stack .NET developer');
     expect(typed().getAttribute('aria-hidden')).toBe('true');
   });
 
-  it('waits for the hero to settle before typing', () => {
-    create();
+  it('is prerendered complete, for visitors whose browser runs no scripts', () => {
+    create({ prerendering: true });
 
-    wait(699);
-
-    expect(typed().textContent).toBe('');
+    expect(typed().textContent).toBe('Full-stack .NET developer');
+    expect(host().classList.contains('live')).toBe(false);
   });
 
-  it('types the first role one character at a time', () => {
+  it('clears the line and waits for the hero to settle before typing', () => {
     create();
 
-    wait(700);
+    wait(759);
+
+    expect(typed().textContent).toBe('');
+    expect(host().classList.contains('live')).toBe(true);
+  });
+
+  it('types one character every 46 ms', () => {
+    create();
+
+    wait(760);
     expect(typed().textContent).toBe('F');
 
-    wait(55);
+    wait(46);
     expect(typed().textContent).toBe('Fu');
   });
 
-  it('highlights the specialty and leaves "developer" plain', () => {
+  it('types the whole role, with ".NET" in the accent colour', () => {
     create();
 
-    wait(700 + 19 * 55);
+    // 25 characters: the last one lands 24 keystrokes after the first.
+    wait(760 + 24 * 46);
 
-    expect(typed().textContent).toBe('Full-stack developer');
-    expect(typed().querySelector('.lime')?.textContent).toBe('Full-stack');
+    expect(typed().textContent).toBe('Full-stack .NET developer');
+    expect(typed().querySelector('.accent')?.textContent).toBe('.NET');
   });
 
-  it('holds the cursor steady while characters appear and blinks it while the role is held', () => {
+  it('types the line once and leaves it there', () => {
     create();
 
-    wait(700);
-    expect(caret().classList.contains('typing')).toBe(true);
+    wait(60_000);
 
-    wait(19 * 55);
-    expect(caret().classList.contains('typing')).toBe(false);
+    expect(typed().textContent).toBe('Full-stack .NET developer');
+    expect(vi.getTimerCount()).toBe(0);
   });
 
-  it('holds each role, deletes it, then types the next: Full-stack, .NET, Angular, React and round again', () => {
+  it('holds the caret steady while typing, then lets it blink out', () => {
     create();
 
-    // A role of n characters is fully typed (n - 1) * 55 ms after its first character.
-    // The next role starts 1900 ms (hold) + (n - 1) * 30 ms (delete) + 380 ms (pause) later.
-    wait(1745);
-    expect(typed().textContent).toBe('Full-stack developer');
+    wait(760);
+    expect(caret().classList.contains('done')).toBe(false);
 
-    wait(5310 - 1745);
-    expect(typed().textContent).toBe('.NET developer');
-
-    wait(8860 - 5310);
-    expect(typed().textContent).toBe('Angular developer');
-
-    wait(12390 - 8860);
-    expect(typed().textContent).toBe('React developer');
-
-    wait(16135 - 12390);
-    expect(typed().textContent).toBe('Full-stack developer');
+    wait(24 * 46);
+    expect(caret().classList.contains('done')).toBe(true);
   });
 
-  it('is empty between two roles', () => {
-    create();
-
-    // 'Full-stack developer' is typed at 1745, held 1900, and its 20 characters are deleted by 4215.
-    wait(4215);
-
-    expect(typed().textContent).toBe('');
-  });
-
-  it('pauses while the hero is off screen and carries on when it is back', () => {
-    create({ active: false });
-
-    wait(5000);
-    expect(typed().textContent).toBe('');
-
-    // It re-checks every 400 ms from the 700 ms mark, so the next check lands at 5100.
-    fixture.componentRef.setInput('active', true);
-    wait(100);
-    expect(typed().textContent).toBe('F');
-  });
-
-  it('shows a fixed line and types nothing when the visitor prefers reduced motion', () => {
+  it('shows the whole line at once when the visitor prefers reduced motion', () => {
     create({ reducedMotion: true });
 
-    wait(20_000);
+    expect(typed().textContent).toBe('Full-stack .NET developer');
+    expect(host().classList.contains('live')).toBe(true);
 
-    expect(typed().textContent).toBe('');
-    expect(fixture.nativeElement.querySelector('.role-static').textContent).toBe(
-      'Full-stack .NET developer',
-    );
+    // Nothing is typed later either.
+    wait(100);
+    expect(typed().textContent).toBe('Full-stack .NET developer');
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it('stops typing once it is removed from the page', () => {
     create();
-    wait(700);
+    wait(760);
     fixture.destroy();
 
     // A typer that kept going would always have its next keystroke queued.
-    vi.advanceTimersByTime(60_000);
     expect(vi.getTimerCount()).toBe(0);
   });
 });

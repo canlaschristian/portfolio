@@ -2,224 +2,205 @@
   display: block;
 }
 
-.xp {
+.tl {
+  position: relative;
+  /* Where the line runs: the middle of the gap between the years and the cards. */
+  --rail: 126px;
+}
+
+/* ---------- the line ---------- */
+.tl-rail {
+  position: absolute;
+  left: var(--rail);
+  top: 34px;
+  bottom: 34px;
+  width: 1px;
+  background: var(--line-2);
+}
+
+/* The part already scrolled past. Experience sets `--tl`; without it the line is full. */
+.tl-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  box-shadow: 0 0 12px rgb(var(--accent-rgb) / 0.7);
+  transform-origin: top;
+  transform: scaleY(var(--tl, 1));
+}
+
+/* ---------- entries ---------- */
+ol {
   display: grid;
-  grid-template-columns: 250px 1fr;
-  gap: 56px;
+  gap: 14px;
+}
+
+.tl-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  column-gap: 60px;
   align-items: start;
 }
 
-/* ---------- tabs ---------- */
-.xp-tabs {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  border-left: 1px solid var(--line);
-}
-
-.xp-tab {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
-  padding: 16px 20px;
-  text-align: left;
-  font-family: var(--display);
-  font-size: var(--fs-lead);
-  font-weight: 500;
-  letter-spacing: -0.01em;
+.tl-year {
+  padding-top: 25px;
+  text-align: right;
+  font-family: var(--mono);
+  font-size: var(--fs-small);
   color: var(--faint);
-  transition:
-    color 0.3s,
-    background 0.3s;
+  transition: color 0.4s;
 }
 
-.xp-tab small {
+.tl-dot {
+  position: absolute;
+  left: calc(var(--rail) - 5px);
+  top: 29px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 1.5px solid var(--faint);
+  transition:
+    background 0.4s,
+    border-color 0.4s,
+    box-shadow 0.4s;
+}
+
+/* `.on` arrives as the line reaches the dot. */
+.tl-item.on .tl-year {
+  color: var(--text);
+}
+
+.tl-item.on .tl-dot {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 5px var(--accent-soft);
+}
+
+.tl-card {
+  display: grid;
+  grid-template-columns: minmax(210px, 0.72fr) minmax(0, 1.5fr);
+  gap: 14px 40px;
+  padding: 24px 28px 26px;
+  border-radius: var(--r-lg);
+  background: linear-gradient(180deg, var(--panel), var(--bg-2));
+  border: 1px solid var(--line);
+  overflow: hidden;
+  transition: border-color 0.4s;
+}
+
+.tl-item.on .tl-card {
+  border-color: var(--line-2);
+}
+
+.tl-chapter {
   font-family: var(--mono);
   font-size: var(--fs-micro);
-  /* The tab's tightened spacing is meant for its name, not for these small figures. */
-  letter-spacing: 0;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--faint);
-  transition: color 0.3s;
 }
 
-.xp-tab:hover {
-  color: var(--text);
-  background: rgba(255, 255, 255, 0.02);
-}
-
-.xp-tab[aria-selected='true'] {
-  color: var(--text);
-}
-
-.xp-tab[aria-selected='true'] small {
-  color: var(--lime);
-}
-
-/* The lime line marking the selected tab; sized and moved from Experience.placeIndicator(). */
-.xp-ind {
-  position: absolute;
-  left: -1px;
-  top: 0;
-  width: 2px;
-  height: 0;
-  background: var(--lime);
-  box-shadow: 0 0 14px var(--lime);
-  transition:
-    transform 0.5s var(--ease),
-    height 0.5s var(--ease),
-    width 0.5s var(--ease);
-}
-
-/* ---------- panels: stacked in one grid cell, only the active one visible ---------- */
-.xp-panels {
-  display: grid;
-}
-
-.xp-panel {
-  grid-area: 1 / 1;
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(12px);
-  filter: blur(6px);
-  transition:
-    opacity 0.45s var(--ease),
-    transform 0.45s var(--ease),
-    filter 0.45s var(--ease),
-    visibility 0s linear 0.45s;
-}
-
-.xp-panel.active {
-  opacity: 1;
-  visibility: visible;
-  transform: none;
-  filter: none;
-  transition-delay: 0s;
-}
-
-.xp-role {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 8px 16px;
-  flex-wrap: wrap;
-}
-
-.xp-role h3 {
-  font-family: var(--display);
-  font-size: var(--fs-role);
+.tl-card h3 {
+  margin-top: 8px;
+  font-size: 22px;
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.2;
   letter-spacing: -0.025em;
 }
 
-.xp-role .at {
-  color: var(--lime);
+.tl-co {
+  margin-top: 8px;
+  font-weight: 500;
 }
 
-.xp-list {
-  list-style: none;
+.tl-co .when {
+  display: block;
+  margin-top: 2px;
+  font-weight: 400;
+}
+
+.tl-list {
   display: grid;
-  gap: 12px;
-  margin: 20px 0 24px;
-}
-
-.xp-list li {
-  position: relative;
-  padding-left: 26px;
+  gap: 8px;
   color: var(--muted);
-  font-size: var(--fs-body);
 }
 
-.xp-list li::before {
-  content: '▹';
-  position: absolute;
-  left: 0;
-  color: var(--lime);
-}
-
-/* ---------- several roles at one employer: a dashed timeline with a dot per role ---------- */
-.xp-step {
+.tl-list li {
   position: relative;
-  padding-left: 26px;
-  border-left: 1px dashed var(--line-2);
+  padding-left: 20px;
 }
 
-.xp-step + .xp-step {
-  margin-top: 6px;
-  padding-top: 18px;
-}
-
-.xp-step::before {
+.tl-list li::before {
   content: '';
   position: absolute;
-  left: -5px;
-  top: 12px;
+  left: 0;
+  top: 0.75em;
   width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--bg);
-  border: 1.5px solid var(--lime);
+  height: 1px;
+  background: var(--faint);
 }
 
-.xp-step + .xp-step::before {
-  top: 30px;
-  border-color: var(--faint);
+.tl-card .tags {
+  margin-top: 16px;
 }
 
-.xp-step .xp-list {
-  margin-bottom: 12px;
+/* ---------- the open slot at the top of the line ---------- */
+.tl-next .tl-card {
+  background: none;
+  border-style: dashed;
+  border-color: var(--line-2);
+  align-items: center;
 }
 
-.xp-step ~ .tags {
-  padding-left: 26px;
+.tl-next .tl-dot {
+  border-style: dashed;
+}
+
+.tl-next-go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+  color: var(--muted);
 }
 
 /* ---------- responsive ---------- */
 @media (max-width: 980px) {
-  .xp {
-    grid-template-columns: 1fr;
-    gap: 28px;
+  .tl-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  /* The line moves to the left edge and the years sit above their cards. */
+  .tl {
+    --rail: 5px;
   }
 
-  /* Tabs become a scrollable row above the panel. */
-  .xp-tabs {
-    flex-direction: row;
-    overflow-x: auto;
-    border-left: none;
-    box-shadow: inset 0 -1px 0 var(--line);
-    scrollbar-width: none;
+  .tl-rail {
+    top: 8px;
+    bottom: 60px;
   }
 
-  .xp-tabs::-webkit-scrollbar {
-    display: none;
+  .tl-item {
+    grid-template-columns: minmax(0, 1fr);
+    padding-left: 28px;
   }
 
-  .xp-tab {
-    flex: none;
-    padding: 12px 18px;
+  .tl-year {
+    padding: 0 0 10px;
+    text-align: left;
   }
 
-  .xp-tab small {
-    display: none;
-  }
-
-  .xp-ind {
-    top: 0;
-    left: 0;
+  .tl-dot {
+    top: 4px;
   }
 }
 
 @media (max-width: 640px) {
-  /* On phones the tabs form a two-column grid. */
-  .xp-tabs {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    box-shadow: none;
-  }
-
-  .xp-tab {
-    padding: 13px 16px;
-    box-shadow: inset 0 -1px 0 var(--line);
+  .tl-card {
+    padding: 20px 20px 22px;
   }
 }

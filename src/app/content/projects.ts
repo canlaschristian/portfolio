@@ -29,7 +29,7 @@ export const PROJECTS: readonly Project[] = [
     title: 'Client Booking Portal',
     summary: 'Online scheduling with reminders and an admin view.',
     kind: 'Web app',
-    tags: ['React', 'ASP.NET', 'SQL Server'],
+    tags: ['Angular', 'ASP.NET', 'SQL Server'],
     visual: 'calendar',
     sample: true,
   },

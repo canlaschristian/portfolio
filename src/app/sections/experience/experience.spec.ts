@@ -1,192 +1,233 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { removeFakeFonts, useFakeFonts } from '../../../testing/fake-fonts';
-import { Experience } from './experience';
+import { REDUCED_MOTION } from '../../shared/media';
+import { Experience, filledShare, readingLine } from './experience';
+
+describe('readingLine', () => {
+  it('sits 62% of the way down the screen while there is plenty of the section left', () => {
+    expect(readingLine(1000, 2400)).toBe(620);
+  });
+
+  it('moves down as the end of the section comes up to the bottom of the screen', () => {
+    // 200px left to scroll: 180px of the last 380px are used up.
+    expect(readingLine(1000, 1200)).toBe(800);
+  });
+
+  it('is at the bottom of the screen once the section can scroll no further', () => {
+    expect(readingLine(1000, 1000)).toBe(1000);
+  });
+
+  it('stays there after the section has scrolled past', () => {
+    expect(readingLine(1000, 400)).toBe(1000);
+  });
+});
+
+describe('filledShare', () => {
+  it('is empty while the line of the timeline starts below the reading line', () => {
+    expect(filledShare(620, 700, 1500)).toBe(0);
+  });
+
+  it('is the share of the line that lies above the reading line', () => {
+    expect(filledShare(620, 320, 1500)).toBe(0.2);
+  });
+
+  it('is full once the whole line is above it', () => {
+    expect(filledShare(620, -1200, 1500)).toBe(1);
+  });
+
+  it('is empty for a line with no length, as before the page is laid out', () => {
+    expect(filledShare(620, 0, 0)).toBe(0);
+  });
+});
 
 describe('Experience', () => {
   let fixture: ComponentFixture<Experience>;
   let el: HTMLElement;
-  /** Finishes loading the web fonts, which changes the size of the tabs. */
-  let fontsLoaded: () => Promise<void>;
 
-  const tabs = () => [...el.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
-  const panels = () => [...el.querySelectorAll<HTMLElement>('[role="tabpanel"]')];
-  const selected = () => tabs().map((tab) => tab.getAttribute('aria-selected'));
-  const visible = () => panels().map((panel) => panel.classList.contains('active'));
+  const items = () => [...el.querySelectorAll<HTMLElement>('.tl-item')];
+  const roles = () => items().slice(1);
+  const texts = (root: Element, selector: string) =>
+    [...root.querySelectorAll(selector)].map((node) =>
+      node.textContent?.replace(/\s+/g, ' ').trim(),
+    );
+  const rail = () => el.querySelector<HTMLElement>('.tl-rail')!;
+  const reached = () => items().map((item) => item.classList.contains('on'));
 
-  const marker = () => el.querySelector<HTMLElement>('.xp-ind')!;
-
-  /** Presses a key on a tab; resolves to whether the tab kept the browser from acting on it. */
-  async function press(tab: HTMLButtonElement, key: string): Promise<boolean> {
-    const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
-    tab.dispatchEvent(event);
-    await fixture.whenStable();
-    return event.defaultPrevented;
-  }
-
-  /** Gives every tab a box, as layout would: 180px wide, 60px tall, `left` and `top` per index. */
-  function layOutTabs(position: (index: number) => { left: number; top: number }): void {
-    const index = (tab: HTMLElement) => tabs().indexOf(tab as HTMLButtonElement);
-    const stub = (property: 'offsetLeft' | 'offsetTop' | 'offsetWidth' | 'offsetHeight') =>
-      vi.spyOn(HTMLElement.prototype, property, 'get');
-    stub('offsetWidth').mockReturnValue(180);
-    stub('offsetHeight').mockReturnValue(60);
-    stub('offsetLeft').mockImplementation(function (this: HTMLElement) {
-      return position(index(this)).left;
+  function create(options: { reducedMotion?: boolean; prerendering?: boolean } = {}): void {
+    // The flag by which Angular knows it is prerendering; it then runs no after-render work.
+    vi.stubGlobal('ngServerMode', options.prerendering ?? false);
+    TestBed.configureTestingModule({
+      providers: [{ provide: REDUCED_MOTION, useValue: options.reducedMotion ?? false }],
     });
-    stub('offsetTop').mockImplementation(function (this: HTMLElement) {
-      return position(index(this)).top;
-    });
-  }
-
-  beforeEach(async () => {
-    fontsLoaded = useFakeFonts();
     fixture = TestBed.createComponent(Experience);
-    await fixture.whenStable();
+    fixture.detectChanges();
     el = fixture.nativeElement;
-  });
+  }
 
+  /**
+   * Lays the timeline out on a 1000px-high screen: its line runs from `railTop` for
+   * 1200px, with a dot every 200px from its top, and the section ends 100px below it.
+   */
+  function scrollTimelineTo(railTop: number): void {
+    vi.stubGlobal('innerHeight', 1000);
+    vi.spyOn(rail(), 'getBoundingClientRect').mockReturnValue(new DOMRect(0, railTop, 1, 1200));
+    vi.spyOn(el.querySelector('section')!, 'getBoundingClientRect').mockReturnValue(
+      new DOMRect(0, railTop - 300, 1200, 1600),
+    );
+    el.querySelectorAll('.tl-dot').forEach((dot, index) =>
+      vi
+        .spyOn(dot, 'getBoundingClientRect')
+        .mockReturnValue(new DOMRect(0, railTop + index * 200 - 5, 10, 10)),
+    );
+    window.dispatchEvent(new Event('scroll'));
+    vi.advanceTimersByTime(16);
+    fixture.detectChanges();
+  }
+
+  beforeEach(() => vi.useFakeTimers());
   afterEach(() => {
+    vi.useRealTimers();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
-    removeFakeFonts();
   });
 
-  it('lists one tab per employer, most recent first', () => {
-    const names = tabs().map((tab) => tab.firstChild?.textContent?.trim());
+  it('is the section the navigation calls Experience', () => {
+    create();
 
-    expect(names).toEqual(['Global-health', 'iRely', 'B3Advisors', 'Accenture']);
+    expect(el.querySelector('section')?.id).toBe('experience');
   });
 
-  it('opens on the most recent employer', () => {
-    expect(selected()).toEqual(['true', 'false', 'false', 'false']);
-    expect(visible()).toEqual([true, false, false, false]);
+  it('sums the path up in the heading', () => {
+    create();
+
+    expect(texts(el, 'h2')).toEqual(["Where I've worked. Five roles, each a step up."]);
   });
 
-  it('shows an employer when its tab is clicked', async () => {
-    tabs()[2].click();
-    await fixture.whenStable();
+  it('opens the timeline with what comes next: an invitation to get in touch', () => {
+    create();
+    const next = items()[0];
 
-    expect(selected()).toEqual(['false', 'false', 'true', 'false']);
-    expect(visible()).toEqual([false, false, true, false]);
+    expect(texts(next, '.tl-year')).toEqual(['Next']);
+    expect(texts(next, 'h3')).toEqual(['Your team, or your project.']);
+    expect(texts(next, 'p')).toEqual(['Available for freelance and full-time work.']);
+    expect(next.querySelector('a')?.getAttribute('href')).toBe('#contact');
   });
 
-  it('keeps only the selected tab in the keyboard tab order', async () => {
-    tabs()[1].click();
-    await fixture.whenStable();
+  it('lists the five roles, the latest first', () => {
+    create();
 
-    expect(tabs().map((tab) => tab.tabIndex)).toEqual([-1, 0, -1, -1]);
+    expect(texts(el, '.tl-card h3').slice(1)).toEqual([
+      'Full-stack Developer',
+      'Application Developer',
+      'Junior Application Developer',
+      'Freelance WordPress Developer',
+      'Media Review Analyst',
+    ]);
   });
 
-  it.each(['ArrowDown', 'ArrowRight'])(
-    'moves to the next employer on %s and focuses it',
-    async (key) => {
-      await press(tabs()[0], key);
+  it('places each role at its employer, with its dates', () => {
+    create();
 
-      expect(selected()).toEqual(['false', 'true', 'false', 'false']);
-      expect(document.activeElement).toBe(tabs()[1]);
-    },
-  );
-
-  it.each(['ArrowUp', 'ArrowLeft'])('moves to the previous employer on %s', async (key) => {
-    tabs()[2].click();
-    await fixture.whenStable();
-
-    await press(tabs()[2], key);
-
-    expect(selected()).toEqual(['false', 'true', 'false', 'false']);
+    expect(texts(el, '.tl-co')).toEqual([
+      'Global-health Jun 2025 – Sep 2026',
+      'iRely Sep 2024 – May 2025',
+      'iRely Mar 2023 – Aug 2024',
+      'B3Advisors Jul 2022 – Mar 2023',
+      'Accenture Jul 2021 – Apr 2022',
+    ]);
   });
 
-  it('wraps from the last employer round to the first', async () => {
-    tabs()[3].click();
-    await fixture.whenStable();
+  it('puts the years beside the line', () => {
+    create();
 
-    await press(tabs()[3], 'ArrowDown');
-
-    expect(selected()).toEqual(['true', 'false', 'false', 'false']);
+    expect(texts(el, '.tl-year')).toEqual([
+      'Next',
+      '2025–26',
+      '2024–25',
+      '2023–24',
+      '2022–23',
+      '2021–22',
+    ]);
   });
 
-  it('wraps from the first employer back to the last', async () => {
-    await press(tabs()[0], 'ArrowUp');
+  it('names each step of the path', () => {
+    create();
 
-    expect(selected()).toEqual(['false', 'false', 'false', 'true']);
+    expect(texts(el, '.tl-chapter')).toEqual([
+      'Next chapter',
+      'End to end',
+      'Stepping up',
+      'Going full-stack',
+      'First builds',
+      'Where it started',
+    ]);
   });
 
-  it('leaves other keys alone', async () => {
-    const handled = await press(tabs()[0], 'a');
+  it('shows what was done in a role and with which tools', () => {
+    create();
+    const junior = roles()[2];
 
-    expect(selected()).toEqual(['true', 'false', 'false', 'false']);
-    expect(handled).toBe(false);
+    expect(texts(junior, '.tl-list li')).toEqual([
+      'Built Ionic Angular mobile apps and ASP.NET Web APIs.',
+      'Designed and optimized SQL Server queries.',
+    ]);
+    expect(texts(junior, '.tag')).toEqual(['Ionic Angular', 'ASP.NET Web API', 'SQL Server']);
   });
 
-  it('keeps the page from scrolling when an arrow key moves between tabs', async () => {
-    const handled = await press(tabs()[0], 'ArrowDown');
+  it('brings every entry in as it scrolls into view', () => {
+    create();
 
-    expect(handled).toBe(true);
+    expect(items().every((item) => item.classList.contains('rv'))).toBe(true);
   });
 
-  describe('marker of the selected tab', () => {
-    it('sits beside the tab when the tabs are stacked in a column', async () => {
-      layOutTabs((index) => ({ left: 0, top: index * 60 }));
+  describe('the line', () => {
+    it('is prerendered complete, for visitors whose browser runs no scripts', () => {
+      create({ prerendering: true });
 
-      tabs()[2].click();
-      await fixture.whenStable();
-
-      expect(marker().style.width).toBe('2px');
-      expect(marker().style.height).toBe('60px');
-      expect(marker().style.transform).toBe('translateY(120px)');
+      expect(reached()).toEqual([true, true, true, true, true, true]);
+      expect(rail().style.getPropertyValue('--tl')).toBe('');
     });
 
-    it('sits under the tab when the tabs are laid out in a row, as on tablets and phones', async () => {
-      vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(max-width: 980px)' }));
-      layOutTabs((index) => ({ left: index * 180, top: 0 }));
+    it('is empty while the timeline is still below the reading line', () => {
+      create();
 
-      tabs()[1].click();
-      await fixture.whenStable();
+      scrollTimelineTo(800);
 
-      // 2px tall, along the bottom edge of a 60px tall tab.
-      expect(marker().style.height).toBe('2px');
-      expect(marker().style.width).toBe('180px');
-      expect(marker().style.transform).toBe('translate(180px, 58px)');
+      expect(rail().style.getPropertyValue('--tl')).toBe('0.0000');
+      expect(reached()).toEqual([false, false, false, false, false, false]);
     });
 
-    it('follows its tab when the window is resized', async () => {
-      tabs()[1].click();
-      await fixture.whenStable();
-      layOutTabs((index) => ({ left: 0, top: index * 60 }));
+    it('fills down to the reading line, 62% of the way down the screen', () => {
+      create();
 
-      window.dispatchEvent(new Event('resize'));
+      // 320px of the 1200px line are above the reading line at 620px.
+      scrollTimelineTo(300);
 
-      expect(marker().style.transform).toBe('translateY(60px)');
+      expect(rail().style.getPropertyValue('--tl')).toBe('0.2667');
     });
 
-    it('follows its tab once the web fonts have loaded and moved it', async () => {
-      tabs()[1].click();
-      await fixture.whenStable();
-      layOutTabs((index) => ({ left: 0, top: index * 60 }));
+    it('lights up the entries it has reached', () => {
+      create();
 
-      await fontsLoaded();
+      // The dots sit at 300, 500, 700, …: two of them are above 620px.
+      scrollTimelineTo(300);
 
-      expect(marker().style.transform).toBe('translateY(60px)');
+      expect(reached()).toEqual([true, true, false, false, false, false]);
     });
-  });
 
-  it('ties each tab to its panel for assistive technology', () => {
-    for (const [index, tab] of tabs().entries()) {
-      const panel = panels()[index];
-      expect(tab.getAttribute('aria-controls')).toBe(panel.id);
-      expect(panel.getAttribute('aria-labelledby')).toBe(tab.id);
-    }
-  });
+    it('reaches the last entry by the time the section can scroll no further', () => {
+      create();
 
-  it('shows both iRely roles, newest first, naming the employer once', () => {
-    const headings = [...panels()[1].querySelectorAll('h3')].map((h) => h.textContent?.trim());
+      // The section ends 1300px below the top of the line: here, at the bottom of the screen.
+      scrollTimelineTo(-300);
 
-    expect(headings).toEqual(['Application Developer @ iRely', 'Junior Application Developer']);
-  });
+      expect(reached()).toEqual([true, true, true, true, true, true]);
+    });
 
-  it('names the employer beside a single role', () => {
-    expect(panels()[0].querySelector('h3')?.textContent?.trim()).toBe(
-      'Full-stack Developer @ Global-health',
-    );
+    it('stays complete for visitors who prefer reduced motion', () => {
+      create({ reducedMotion: true });
+
+      expect(reached()).toEqual([true, true, true, true, true, true]);
+      expect(rail().style.getPropertyValue('--tl')).toBe('');
+    });
   });
 });

@@ -20,21 +20,22 @@ describe('Stack', () => {
   let fixture: ComponentFixture<Stack>;
   let el: HTMLElement;
 
-  const chip = (label: string) =>
-    [...el.querySelectorAll<HTMLElement>('.chip')].find((c) => c.textContent?.trim() === label)!;
+  const chips = () => [...el.querySelectorAll<HTMLButtonElement>('.chip')];
+  const chip = (label: string) => chips().find((c) => c.textContent?.trim() === label)!;
   /** The orbiting tile that holds the given logo file. */
   const logo = (file: string) =>
     el.querySelector<HTMLElement>(`.sat img[src$="${file}"]`)!.closest<HTMLElement>('.sat')!;
   const core = () => el.querySelector<HTMLElement>('.core')!;
   const orbit = () => el.querySelector<HTMLElement>('.orbit')!;
+  const lit = (target: HTMLElement) => target.classList.contains('hl');
 
-  async function hover(target: HTMLElement): Promise<void> {
-    target.dispatchEvent(new MouseEvent('mouseenter'));
+  async function pointAt(target: HTMLElement): Promise<void> {
+    target.dispatchEvent(new PointerEvent('pointerenter'));
     await fixture.whenStable();
   }
 
-  async function leave(target: HTMLElement): Promise<void> {
-    target.dispatchEvent(new MouseEvent('mouseleave'));
+  async function pointAway(target: HTMLElement): Promise<void> {
+    target.dispatchEvent(new PointerEvent('pointerleave'));
     await fixture.whenStable();
   }
 
@@ -50,50 +51,96 @@ describe('Stack', () => {
     expect(groups).toEqual(['Backend', 'Frontend', 'Data & tools']);
   });
 
-  it('puts every technology except the centre one into orbit', () => {
-    expect(el.querySelectorAll('.sat').length).toBe(16);
+  it('lists the front-end skills without React', () => {
+    const frontend = [...el.querySelectorAll('.stack-groups ul')[1].querySelectorAll('.chip')].map(
+      (c) => c.textContent?.trim(),
+    );
+
+    expect(frontend).toEqual(['Angular', 'TypeScript', 'JavaScript', 'Ionic', 'HTML/CSS']);
   });
 
-  it('lights up the matching logo while a skill is hovered', async () => {
-    await hover(chip('React'));
+  it('makes every skill a button, so it can be reached by keyboard and by touch', () => {
+    expect(chips().length).toBe(15);
+    expect(chips().every((c) => c.tagName === 'BUTTON' && c.type === 'button')).toBe(true);
+  });
 
-    expect(logo('react.svg').classList.contains('hl')).toBe(true);
-    expect(chip('React').classList.contains('hl')).toBe(true);
-    expect(logo('angular.svg').classList.contains('hl')).toBe(false);
+  it('puts every technology except the centre one into orbit', () => {
+    expect(el.querySelectorAll('.sat').length).toBe(15);
+    expect(el.querySelector('img[src$="react.svg"]')).toBeNull();
+  });
+
+  it('keeps the orbit away from screen readers: the list beside it names everything', () => {
+    expect(orbit().getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('gives each skill its small logo, for screens too narrow for the orbit', () => {
+    const files = (label: string) =>
+      [...chip(label).querySelectorAll('img')].map((img) => img.getAttribute('src'));
+
+    expect(files('Angular')).toEqual(['icons/angular.svg']);
+    expect(files('HTML/CSS')).toEqual(['icons/html5.svg', 'icons/css3.svg']);
+    expect(chip('Angular').querySelector('img')?.getAttribute('alt')).toBe('');
+  });
+
+  it('lights up the matching logo while a skill is pointed at', async () => {
+    await pointAt(chip('Ionic'));
+
+    expect(lit(logo('ionic.svg'))).toBe(true);
+    expect(lit(chip('Ionic'))).toBe(true);
+    expect(lit(logo('angular.svg'))).toBe(false);
   });
 
   it('lights up both logos for a skill that covers two', async () => {
-    await hover(chip('HTML/CSS'));
+    await pointAt(chip('HTML/CSS'));
 
-    expect(logo('html5.svg').classList.contains('hl')).toBe(true);
-    expect(logo('css3.svg').classList.contains('hl')).toBe(true);
+    expect(lit(logo('html5.svg'))).toBe(true);
+    expect(lit(logo('css3.svg'))).toBe(true);
   });
 
-  it('lights up the skill while one of its logos is hovered', async () => {
-    await hover(logo('html5.svg'));
+  it('lights up the logo of the skill that has keyboard focus', async () => {
+    chip('Git').focus();
+    await fixture.whenStable();
 
-    expect(chip('HTML/CSS').classList.contains('hl')).toBe(true);
-    expect(logo('css3.svg').classList.contains('hl')).toBe(false);
+    expect(lit(logo('git.svg'))).toBe(true);
+
+    chip('Git').blur();
+    await fixture.whenStable();
+
+    expect(el.querySelector('.hl')).toBeNull();
+  });
+
+  it('lights up the logo of a skill that is tapped', async () => {
+    chip('SQLite').click();
+    await fixture.whenStable();
+
+    expect(lit(logo('sqlite.svg'))).toBe(true);
+  });
+
+  it('lights up the skill while one of its logos is pointed at', async () => {
+    await pointAt(logo('html5.svg'));
+
+    expect(lit(chip('HTML/CSS'))).toBe(true);
+    expect(lit(logo('css3.svg'))).toBe(false);
   });
 
   it('lights up the centre of the orbit for .NET, and the other way round', async () => {
-    await hover(chip('.NET'));
-    expect(core().classList.contains('hl')).toBe(true);
-    await leave(chip('.NET'));
+    await pointAt(chip('.NET'));
+    expect(lit(core())).toBe(true);
+    await pointAway(chip('.NET'));
 
-    await hover(core());
-    expect(chip('.NET').classList.contains('hl')).toBe(true);
+    await pointAt(core());
+    expect(lit(chip('.NET'))).toBe(true);
   });
 
-  it('holds the orbit still while something is highlighted', async () => {
-    await hover(chip('React'));
+  it('holds the orbit still while something is lit', async () => {
+    await pointAt(chip('Ionic'));
 
     expect(orbit().classList.contains('paused')).toBe(true);
   });
 
-  it('clears the highlight and lets the orbit turn again when the pointer leaves', async () => {
-    await hover(chip('React'));
-    await leave(chip('React'));
+  it('clears the light and lets the orbit turn again when the pointer leaves', async () => {
+    await pointAt(chip('Ionic'));
+    await pointAway(chip('Ionic'));
 
     expect(el.querySelector('.hl')).toBeNull();
     expect(orbit().classList.contains('paused')).toBe(false);

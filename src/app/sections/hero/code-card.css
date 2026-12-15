@@ -1,11 +1,11 @@
 :host {
   display: block;
   border-radius: 20px;
-  background: linear-gradient(180deg, rgba(24, 24, 30, 0.92), rgba(13, 13, 17, 0.95));
+  background: linear-gradient(180deg, rgb(24 24 30 / 0.92), rgb(13 13 17 / 0.95));
   border: 1px solid var(--line-2);
   box-shadow:
-    0 50px 120px -40px rgba(0, 0, 0, 0.9),
-    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    0 50px 120px -40px rgb(0 0 0 / 0.9),
+    inset 0 1px 0 rgb(255 255 255 / 0.05);
   overflow: hidden;
 }
 
@@ -40,7 +40,7 @@
   font-size: 9px;
   font-weight: 700;
   color: #14051f;
-  background: var(--violet);
+  background: #c4b5fd;
   padding: 2px 5px;
   border-radius: 4px;
 }
@@ -49,34 +49,32 @@
 .code {
   font-family: var(--mono);
   font-size: var(--fs-ui);
-  line-height: 1.75;
+  line-height: 1.7;
   color: #8b8b97;
-  padding: 20px 22px 8px;
+  padding: 20px 22px 10px;
   white-space: pre;
   overflow: hidden;
-  /* Room for all ten lines from the start, so the card does not grow while typing. */
-  min-height: calc(10 * 1.75em + 28px);
+  /* Room for all fourteen lines from the start, so the card does not grow while typing. */
+  min-height: calc(14 * 1.7em + 30px);
 }
 
-/* Syntax colours: keyword, type, string, property, method. */
+/* Syntax colours: one hue for keywords, the accent for strings, the rest in greys. */
 .kw {
-  color: #c792ea;
+  color: var(--second);
 }
 
-.type {
-  color: #7dd3fc;
+.type,
+.fn {
+  color: var(--text);
 }
 
 .str {
-  color: var(--lime);
+  color: var(--accent);
 }
 
-.prop {
-  color: #e4e4ea;
-}
-
-.fn {
-  color: #82aaff;
+.com {
+  color: var(--faint);
+  font-style: italic;
 }
 
 .caret {
@@ -85,47 +83,112 @@
   height: 1.15em;
   margin-left: 1px;
   vertical-align: -0.2em;
-  background: var(--lime);
+  background: var(--accent);
   animation: blink 1s steps(1) infinite;
 }
 
-/* ---------- build result ---------- */
+/* ---------- under the code: the steps tick off as their lines are typed, then the build result ---------- */
 .code-out {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  justify-content: space-between;
+  gap: 8px 14px;
   margin: 6px 16px 16px;
-  padding: 12px 14px;
+  padding: 11px 14px;
   border-radius: 12px;
-  background: var(--lime-soft);
-  border: 1px solid rgba(198, 244, 50, 0.25);
+  background: rgb(255 255 255 / 0.03);
+  border: 1px solid var(--line);
   font-family: var(--mono);
-  font-size: var(--fs-small);
-  color: var(--lime);
+  font-size: var(--fs-micro);
+  transition:
+    background 0.5s,
+    border-color 0.5s;
+}
+
+.code-out.is-built {
+  background: rgb(var(--ok-rgb) / 0.08);
+  border-color: rgb(var(--ok-rgb) / 0.26);
+}
+
+.steps {
+  display: flex;
+  gap: 14px;
+  color: var(--faint);
+}
+
+.steps li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: color 0.3s;
+}
+
+.steps li::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.5;
+  transition:
+    opacity 0.3s,
+    box-shadow 0.3s;
+}
+
+.steps li.done {
+  color: rgb(var(--ok-rgb));
+}
+
+.steps li.done::before {
+  opacity: 1;
+  box-shadow: 0 0 10px rgb(var(--ok-rgb) / 0.8);
+}
+
+.built-msg {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: rgb(var(--ok-rgb));
   opacity: 0;
-  transform: translateY(8px);
+  transform: translateY(4px);
   transition:
     opacity 0.5s var(--ease),
     transform 0.5s var(--ease);
 }
 
-.code-out.show {
+.built-msg .ic {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.6;
+}
+
+.is-built .built-msg {
   opacity: 1;
   transform: none;
 }
 
-@media (max-width: 640px) {
-  /*
-   * As large as the longest line allows: its 41 characters (0.6em each) and the caret have
-   * to fit between the sides of the card, all the way down to a 320px screen.
-   */
-  .code {
-    font-size: clamp(9.5px, calc((100vw - 85px) / 24.6), 12.5px);
-    padding: 18px 16px 6px;
+/*
+ * The prerendered window is finished. Where scripts run it is about to be cleared and
+ * typed, so its contents stay out of sight until CodeCard has taken over.
+ */
+@media (scripting: enabled) {
+  :host(:not(.live)) .code,
+  :host(:not(.live)) .code-out {
+    visibility: hidden;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (max-width: 640px) {
+  /* As large as the longest line of code allows, down to a 320px screen. */
+  .code {
+    font-size: clamp(10px, calc((100vw - 76px) / 22.4), 13px);
+    padding: 18px 16px 8px;
+  }
+}
+
+/* Where the code is not typed (no JavaScript, reduced motion) there is no caret either. */
+@media (scripting: none), (prefers-reduced-motion: reduce) {
   .caret {
     display: none;
   }

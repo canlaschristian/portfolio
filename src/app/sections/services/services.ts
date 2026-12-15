@@ -1,18 +1,16 @@
 import { Component } from '@angular/core';
 import { SERVICES } from '../../content/services';
+import { Decode } from '../../shared/decode';
+import { Spotlight } from '../../shared/pointer';
 import { Reveal } from '../../shared/reveal';
 import { Section } from '../../shared/section-tracker';
 
 @Component({
   selector: 'app-services',
-  imports: [Reveal, Section],
+  imports: [Decode, Reveal, Section, Spotlight],
   templateUrl: './services.html',
   styleUrl: './services.css',
 })
 export class Services {
-  /** The services with their card number: "01", "02", … */
-  protected readonly services = SERVICES.map((service, index) => ({
-    ...service,
-    number: String(index + 1).padStart(2, '0'),
-  }));
+  protected readonly services = SERVICES;
 }

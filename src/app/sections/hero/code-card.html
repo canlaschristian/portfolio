@@ -1,8 +1,18 @@
-<div class="code-top"><i></i><i></i><i></i><span class="code-tab">Developer.cs</span></div>
+<div class="code-top"><i></i><i></i><i></i><span class="code-tab">Delivery.cs</span></div>
 <!-- Kept on one line: everything inside <pre> is rendered literally, whitespace included. -->
 <pre
   class="code"
   role="img"
-  aria-label="C# snippet describing Christian"
+  aria-label="C# snippet: plan from your idea, build the API and the app, test both, then ship."
 >@for (segment of typed(); track $index) {<span [class]="segment.tone">{{ segment.text }}</span>}<span class="caret"></span></pre>
-<div class="code-out" [class.show]="built()">✓ Build succeeded · 0 errors</div>
+<div class="code-out" [class.is-built]="built()">
+  <ol class="steps" aria-hidden="true">
+    @for (step of steps(); track step.name) {
+      <li [class.done]="step.done">{{ step.name }}</li>
+    }
+  </ol>
+  <span class="built-msg"
+    ><svg class="ic" aria-hidden="true"><use href="#i-check" /></svg>Build succeeded · 0
+    errors</span
+  >
+</div>

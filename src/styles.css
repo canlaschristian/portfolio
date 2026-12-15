@@ -1,6 +1,6 @@
 /*
  * Global styles: design tokens, reset, and the pieces shared by several sections
- * (buttons, tags, section headings, entrance animations, scroll snapping).
+ * (buttons, tags, icons, section headings, entrance animations, scroll snapping).
  * Styles that belong to one section live next to that section's component.
  */
 @import '@fontsource-variable/geist';
@@ -12,21 +12,35 @@
   --bg-2: #0c0c0f;
   --panel: #111115;
   --panel-2: #17171c;
-  --line: rgba(255, 255, 255, 0.08);
-  --line-2: rgba(255, 255, 255, 0.14);
+  --line: rgb(255 255 255 / 0.08);
+  --line-2: rgb(255 255 255 / 0.14);
   --text: #ededf0;
   --muted: #9b9ba6;
-  --faint: #7f7f8a;
-  /* The dimmed second half of a headline. Too dim to read as small text, so large headings only. */
-  --dim: #64646f;
-  --lime: #c6f432;
-  --lime-soft: rgba(198, 244, 50, 0.1);
-  --violet: #c4b5fd;
+  /* The faintest text colour: 4.9:1 on the cards, where AA asks for 4.5:1. */
+  --faint: #8a8a96;
+
+  /* The accent: actions and current state. Change the three numbers to recolour the page. */
+  --accent-rgb: 198 244 50;
+  --accent: rgb(var(--accent-rgb));
+  --on-accent: #0a0b05;
+  --accent-soft: rgb(var(--accent-rgb) / 0.1);
+  --accent-line: rgb(var(--accent-rgb) / 0.26);
+  /* The second hue: code keywords, chart bars. */
+  --second-rgb: 167 139 250;
+  --second: rgb(var(--second-rgb));
+  /* "Available" and "build succeeded". */
+  --ok-rgb: 198 244 50;
+
   --sans: 'Geist Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'Geist Mono Variable', ui-monospace, Consolas, monospace;
-  /* Headings are set in the same family as the text. */
-  --display: var(--sans);
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Four corner radii and one section rhythm for the whole page. */
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 24px;
+  --r-xl: 34px;
+  --sec-pad: clamp(72px, 8.5vw, 120px);
 
   /*
    * Type scale: text sizes come from here. The headline sizes grow with the window, and
@@ -35,11 +49,10 @@
    * the email address shrink to fit, and the small glyphs on the code window's tab and in
    * the project pictures belong to those drawings.
    */
-  --fs-hero: clamp(52px, min(6.4vw, 12vh), 96px);
+  --fs-hero: clamp(52px, min(11vw, 12vh), 96px);
   --fs-cta: clamp(38px, min(5.2vw, 9vh), 72px);
-  --fs-title: clamp(34px, min(4.2vw, 7.2vh), 56px);
-  --fs-role: clamp(22px, 2vw, 28px);
-  --fs-typed: clamp(20px, 1.9vw, 28px);
+  --fs-title: clamp(34px, min(4.2vw, 6.2vh), 56px);
+  --fs-role: clamp(20px, 1.9vw, 28px);
   --fs-h3: 24px;
   --fs-lead: 18px;
   --fs-body: 16px;
@@ -48,7 +61,7 @@
   --fs-micro: 12px;
 }
 
-/* Angle animated by the spinning border of the service cards. */
+/* Angle animated by the border that circles a service card on hover. */
 @property --a {
   syntax: '<angle>';
   inherits: false;
@@ -65,20 +78,33 @@
 html {
   scroll-behavior: smooth;
   background: var(--bg);
+  color-scheme: dark;
 }
 
 body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--sans);
+  font-size: var(--fs-body);
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
 
+/* Film grain: a still texture over the whole page. */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 140;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
 ::selection {
-  background: var(--lime);
-  color: #08080a;
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 a {
@@ -94,12 +120,17 @@ button {
   cursor: pointer;
 }
 
+ul,
+ol {
+  list-style: none;
+}
+
 img {
   display: block;
 }
 
 :focus-visible {
-  outline: 2px solid var(--lime);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
   border-radius: 10px;
 }
@@ -115,14 +146,6 @@ img {
   font-family: var(--mono);
 }
 
-.lime {
-  color: var(--lime);
-}
-
-.dim {
-  color: var(--dim);
-}
-
 .sr-only {
   position: absolute;
   width: 1px;
@@ -133,6 +156,18 @@ img {
   clip: rect(0 0 0 0);
   white-space: nowrap;
   border: 0;
+}
+
+/* Drawn icons: `<svg class="ic"><use href="#i-arrow" /></svg>`; the shapes are in IconSprite. */
+.ic {
+  width: 1em;
+  height: 1em;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* ---------- buttons, tags ---------- */
@@ -154,6 +189,11 @@ img {
     color 0.3s;
 }
 
+.btn .ic {
+  width: 16px;
+  height: 16px;
+}
+
 .btn-sm {
   padding: 10px 17px;
 }
@@ -163,30 +203,29 @@ img {
   font-size: var(--fs-body);
 }
 
-.btn-lime {
-  background: var(--lime);
-  color: #0a0b05;
+.btn-accent {
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
-.btn-lime:hover {
+.btn-accent:hover {
   transform: translateY(-2px);
   box-shadow:
-    0 0 0 6px var(--lime-soft),
-    0 14px 40px -12px rgba(198, 244, 50, 0.55);
+    0 0 0 6px var(--accent-soft),
+    0 14px 40px -12px rgb(var(--accent-rgb) / 0.55);
 }
 
 .btn-ghost {
   border: 1px solid var(--line-2);
-  background: rgba(255, 255, 255, 0.02);
+  background: rgb(255 255 255 / 0.02);
 }
 
 .btn-ghost:hover {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.24);
+  background: rgb(255 255 255 / 0.06);
+  border-color: rgb(255 255 255 / 0.24);
 }
 
 .arr {
-  display: inline-block;
   transition: transform 0.35s var(--ease);
 }
 
@@ -207,7 +246,7 @@ img {
   padding: 5px 10px;
   border-radius: 999px;
   border: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.02);
+  background: rgb(255 255 255 / 0.02);
 }
 
 .when {
@@ -216,10 +255,34 @@ img {
   color: var(--faint);
 }
 
+/* A row of small links, each with an icon after its name: in the hero and in the contact card. */
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  font-family: var(--mono);
+  font-size: var(--fs-small);
+}
+
+.links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: color 0.25s;
+}
+
+.links a:hover {
+  color: var(--accent);
+}
+
+.links .ic {
+  width: 12px;
+  height: 12px;
+}
+
 /* ---------- sections ---------- */
 .sec {
   position: relative;
-  padding: 150px 0;
+  padding: var(--sec-pad) 0;
   scroll-snap-align: start;
 }
 
@@ -228,13 +291,12 @@ img {
   justify-content: space-between;
   align-items: flex-end;
   gap: 48px;
-  margin-bottom: 64px;
+  margin-bottom: clamp(36px, 5vw, 64px);
 }
 
 .sec-head p {
-  max-width: 330px;
+  max-width: 340px;
   color: var(--muted);
-  font-size: var(--fs-body);
   line-height: 1.6;
 }
 
@@ -245,7 +307,7 @@ img {
   font-family: var(--mono);
   font-size: var(--fs-small);
   letter-spacing: 0.06em;
-  color: var(--lime);
+  color: var(--accent);
 }
 
 .label::before {
@@ -256,7 +318,6 @@ img {
 }
 
 .sec-title {
-  font-family: var(--display);
   font-weight: 600;
   font-size: var(--fs-title);
   line-height: 1.06;
@@ -265,56 +326,109 @@ img {
   text-wrap: balance;
 }
 
+/* The quieter second line of a section title. */
 .sec-title .dim {
   display: block;
+  color: var(--faint);
 }
 
-/* ---------- entrance animations ---------- */
+/* A small heading inside a section. */
+.sub {
+  font-family: var(--mono);
+  font-size: var(--fs-micro);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+/* ---------- motion shared by several sections ---------- */
 
 /* Plays once on page load; `--d` staggers the hero elements. */
 .intro {
-  animation: intro 1.1s var(--ease) var(--d, 0ms) backwards;
+  animation: intro 0.8s var(--ease) var(--d, 0ms) backwards;
 }
 
 @keyframes intro {
   from {
     opacity: 0;
-    filter: blur(12px);
-    transform: translateY(22px);
+    transform: translateY(16px);
   }
 }
 
 /* Added by the appReveal directive; `.in` arrives when the element scrolls into view. */
 .rv {
   opacity: 0;
-  filter: blur(10px);
-  transform: translateY(26px);
-  transition:
-    opacity 1s var(--ease),
-    filter 1s var(--ease),
-    transform 1s var(--ease);
-  transition-delay: var(--d, 0ms);
 }
 
 .rv.in {
-  opacity: 1;
-  filter: none;
-  transform: none;
+  animation: reveal 0.7s var(--ease) var(--d, 0ms) both;
 }
 
-/* Blinking cursors: the logo underscore and the two typing carets. */
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Blinking cursors: the logo underscore and the caret in the code window. */
 @keyframes blink {
   50% {
     opacity: 0;
   }
 }
 
+/* A soft light that follows the pointer across a card; appSpotlight supplies `--mx` and `--my`. */
+.spot {
+  position: relative;
+  isolation: isolate;
+}
+
+.spot::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    440px circle at var(--mx, 50%) var(--my, 50%),
+    rgb(255 255 255 / 0.07),
+    transparent 46%
+  );
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.spot:hover::before {
+  opacity: 1;
+}
+
+/*
+ * The animations that would never end by themselves. The button in the corner pauses
+ * them (see Motion); the elements belong to the hero, its code window and the stack.
+ * Each selector has to outweigh the component rule that starts the animation, which
+ * Angular scopes with an attribute on every element it names.
+ */
+html.motion-off .ring,
+html.motion-off .sat-in,
+html.motion-off .pulse::after,
+html.motion-off .code-tilt .float-chip > span,
+html.motion-off .hero::before,
+html.motion-off .hero::after,
+html.motion-off .scroll-hint span,
+html.motion-off .caret {
+  animation-play-state: paused;
+}
+
 /* ---------- responsive ---------- */
 @media (max-width: 980px) {
-  .sec {
-    padding: 112px 0;
-  }
-
   .sec-head {
     flex-direction: column;
     align-items: flex-start;
@@ -326,19 +440,27 @@ img {
   .wrap {
     padding: 0 20px;
   }
-
-  .sec {
-    padding: 72px 0;
-  }
 }
 
 /*
  * ---------- section snapping ----------
- * On desktop with a mouse or trackpad every section fills the screen, and the app adds
- * `snap-strict` to <html> when each of them actually fits (see App and shared/snap.ts).
+ * On desktop with a mouse or trackpad every section fills the screen and one scroll
+ * glides to the next; the app adds `snap-strict` to <html> there (see App). A section
+ * taller than the screen, such as the timeline, scrolls through before the page moves on.
  */
 html.snap-strict {
   scroll-snap-type: y mandatory;
+}
+
+/*
+ * A section only slightly too tall for the screen would have its overflow snapped out of
+ * reach. The app stretches it until it is clearly taller (150px, as CLEARLY_TALLER in
+ * shared/snap.ts), which lets the browser scroll through it. Written to outweigh the
+ * `min-height` of any section, the hero's included.
+ */
+html.snap-strict .snap-tall {
+  min-height: calc(100vh + 150px);
+  min-height: calc(100svh + 150px);
 }
 
 @media (min-width: 981px) and (hover: hover) and (pointer: fine) {
@@ -348,7 +470,7 @@ html.snap-strict {
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding: clamp(84px, 12vh, 120px) 0 clamp(32px, 6vh, 72px);
+    padding: clamp(84px, 11vh, 120px) 0 clamp(28px, 5vh, 72px);
   }
 
   .sec > .wrap {
@@ -356,7 +478,7 @@ html.snap-strict {
   }
 
   .sec-head {
-    margin-bottom: clamp(32px, 6vh, 64px);
+    margin-bottom: clamp(20px, 4vh, 64px);
   }
 }
 
@@ -378,7 +500,6 @@ html.snap-strict {
   .intro,
   .rv {
     opacity: 1 !important;
-    filter: none !important;
     transform: none !important;
   }
 }
@@ -389,7 +510,5 @@ html.snap-strict {
 @media (scripting: none) {
   .rv {
     opacity: 1;
-    filter: none;
-    transform: none;
   }
 }

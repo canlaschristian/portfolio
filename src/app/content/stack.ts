@@ -8,7 +8,6 @@ export const TECH = {
   aspnet: 'ASP.NET',
   sqlserver: 'SQL Server',
   angular: 'Angular',
-  react: 'React',
   typescript: 'TypeScript',
   javascript: 'JavaScript',
   ionic: 'Ionic',
@@ -30,7 +29,7 @@ export function iconUrl(key: TechKey): string {
 
 export interface SkillChip {
   readonly label: string;
-  /** Logos that light up while this chip is hovered. */
+  /** Logos that light up while this chip is pointed at, focused or tapped. */
   readonly logos: readonly TechKey[];
 }
 
@@ -53,7 +52,6 @@ export const SKILL_GROUPS: readonly SkillGroup[] = [
     title: 'Frontend',
     chips: [
       { label: 'Angular', logos: ['angular'] },
-      { label: 'React', logos: ['react'] },
       { label: 'TypeScript', logos: ['typescript'] },
       { label: 'JavaScript', logos: ['javascript'] },
       { label: 'Ionic', logos: ['ionic'] },
@@ -84,10 +82,7 @@ export const ORBIT: { readonly core: TechKey; readonly rings: readonly OrbitRing
   core: 'dotnet',
   rings: [
     { logos: ['csharp', 'aspnet', 'sqlserver'], offset: 0.9 },
-    {
-      logos: ['angular', 'react', 'typescript', 'javascript', 'ionic', 'html5', 'css3'],
-      offset: 0,
-    },
+    { logos: ['angular', 'typescript', 'javascript', 'ionic', 'html5', 'css3'], offset: 0 },
     { logos: ['mysql', 'sqlite', 'git', 'azure-devops', 'playwright', 'claude'], offset: 0.35 },
   ],
 };

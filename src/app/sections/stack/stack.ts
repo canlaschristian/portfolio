@@ -1,6 +1,7 @@
 import { NgOptimizedImage } from '@angular/common';
 import { Component, signal } from '@angular/core';
 import { ORBIT, SKILL_GROUPS, TECH, TechKey, iconUrl } from '../../content/stack';
+import { Decode } from '../../shared/decode';
 import { Reveal } from '../../shared/reveal';
 import { Section } from '../../shared/section-tracker';
 
@@ -17,18 +18,22 @@ export function satellitePosition(
   };
 }
 
-/** The skills list beside an orbit of logos; hovering either side lights up its match. */
+/**
+ * The skills list beside an orbit of logos. Pointing at a skill, focusing it or tapping
+ * it lights up its logo; pointing at a logo lights up its skill.
+ */
 @Component({
   selector: 'app-stack',
-  imports: [NgOptimizedImage, Reveal, Section],
+  imports: [Decode, NgOptimizedImage, Reveal, Section],
   templateUrl: './stack.html',
   styleUrl: './stack.css',
 })
 export class Stack {
   protected readonly groups = SKILL_GROUPS;
   protected readonly core = { key: ORBIT.core, icon: iconUrl(ORBIT.core) };
+  protected readonly iconUrl = iconUrl;
 
-  /** Outermost ring first, so the inner rings are drawn on top and stay hoverable. */
+  /** Outermost ring first, so the inner rings are drawn on top and stay within reach. */
   protected readonly rings = ORBIT.rings
     .map((ring, index) => ({
       // r1 is the innermost ring; stack.css gives each its size and speed.
@@ -42,10 +47,18 @@ export class Stack {
     }))
     .reverse();
 
-  /** Technologies lit up right now: those of the hovered skill, or the one hovered logo. */
-  protected readonly highlighted = signal<readonly TechKey[]>([]);
+  /** Technologies lit up right now: those of one skill, or the one logo pointed at. */
+  protected readonly lit = signal<readonly TechKey[]>([]);
 
   protected isLit(keys: readonly TechKey[]): boolean {
-    return keys.some((key) => this.highlighted().includes(key));
+    return keys.some((key) => this.lit().includes(key));
+  }
+
+  protected light(keys: readonly TechKey[]): void {
+    this.lit.set(keys);
+  }
+
+  protected dim(): void {
+    this.lit.set([]);
   }
 }
