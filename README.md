@@ -49,7 +49,9 @@ Two things are still placeholders:
 
 ## Deploying
 
-`npm run build` writes a complete static site to `dist/portfolio/browser`. Upload that folder to any static host. The page is prerendered, so its content is in the HTML before any JavaScript runs.
+The site is published with GitHub Pages at https://canlaschristian.github.io/portfolio/. Every push to `main` starts `.github/workflows/deploy.yml`, which runs the tests, builds the site and publishes it. Progress shows under the repository's Actions tab, where the workflow can also be started by hand.
+
+To host it somewhere else: `npm run build` writes a complete static site to `dist/portfolio/browser`. Upload that folder to any static host. The page is prerendered, so its content is in the HTML before any JavaScript runs.
 
 If the site will sit in a sub-folder instead of at the root of a domain (say `https://example.com/portfolio/`), build it with `npm run build -- --base-href /portfolio/`.
 
