@@ -10,7 +10,7 @@ describe('fitsStrictSnap', () => {
   });
 
   it('allows a section clearly taller than the screen, which scrolls inside itself', () => {
-    expect(fitsStrictSnap([900, 1060], 900)).toBe(true);
+    expect(fitsStrictSnap([900, 1050], 900)).toBe(true);
   });
 
   it('refuses when a section overflows the screen only slightly', () => {
@@ -18,6 +18,6 @@ describe('fitsStrictSnap', () => {
   });
 
   it('refuses just below the clearly-taller threshold', () => {
-    expect(fitsStrictSnap([1059], 900)).toBe(false);
+    expect(fitsStrictSnap([1049], 900)).toBe(false);
   });
 });

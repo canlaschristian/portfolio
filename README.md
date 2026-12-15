@@ -39,7 +39,7 @@ Two things are still placeholders:
 
 | Path                | What is there                                                       |
 | ------------------- | ------------------------------------------------------------------- |
-| `src/styles.css`    | Colours, fonts and the styles shared by several sections            |
+| `src/styles.css`    | Colours, fonts, text sizes and styles shared by several sections    |
 | `src/app/sections/` | One folder per section of the page                                  |
 | `src/app/layout/`   | Navigation bar and footer                                           |
 | `src/app/shared/`   | Behaviour used in more than one place (scroll reveal, toast, ...)   |
@@ -58,5 +58,5 @@ If the site will sit in a sub-folder instead of at the root of a domain (say `ht
 
 ## Credits
 
-- Fonts: Inter, Space Grotesk and JetBrains Mono (SIL Open Font License), bundled through Fontsource.
+- Fonts: Geist and Geist Mono (SIL Open Font License), bundled through Fontsource.
 - Logos in `public/icons/`: Devicon (MIT) and Simple Icons (CC0). The logos remain trademarks of their owners.

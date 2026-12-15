@@ -1,5 +1,8 @@
-/** A section this many pixels taller than the screen is meant to be scrolled through. */
-const CLEARLY_TALLER = 160;
+/**
+ * A section this many pixels taller than the screen is meant to be scrolled through.
+ * Work is the one section that is: on a 1080px-high screen it is about 156px taller.
+ */
+const CLEARLY_TALLER = 150;
 
 /**
  * Whether one-section-per-scroll snapping is safe for the given section heights.

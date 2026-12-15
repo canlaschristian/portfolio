@@ -1,7 +1,7 @@
 :host {
   font-family: var(--display);
   font-weight: 500;
-  font-size: clamp(19px, 2vw, 26px);
+  font-size: var(--fs-typed);
   letter-spacing: -0.02em;
   color: var(--muted);
   white-space: nowrap;

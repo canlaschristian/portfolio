@@ -3,9 +3,8 @@
  * (buttons, tags, section headings, entrance animations, scroll snapping).
  * Styles that belong to one section live next to that section's component.
  */
-@import '@fontsource-variable/inter';
-@import '@fontsource-variable/jetbrains-mono';
-@import '@fontsource-variable/space-grotesk';
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
 
 /* ---------- design tokens ---------- */
 :root {
@@ -17,14 +16,36 @@
   --line-2: rgba(255, 255, 255, 0.14);
   --text: #ededf0;
   --muted: #9b9ba6;
-  --faint: #64646f;
+  --faint: #7f7f8a;
+  /* The dimmed second half of a headline. Too dim to read as small text, so large headings only. */
+  --dim: #64646f;
   --lime: #c6f432;
   --lime-soft: rgba(198, 244, 50, 0.1);
   --violet: #c4b5fd;
-  --display: 'Space Grotesk Variable', system-ui, sans-serif;
-  --sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --mono: 'JetBrains Mono Variable', ui-monospace, Consolas, monospace;
+  --sans: 'Geist Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'Geist Mono Variable', ui-monospace, Consolas, monospace;
+  /* Headings are set in the same family as the text. */
+  --display: var(--sans);
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /*
+   * Type scale: text sizes come from here. The headline sizes grow with the window, and
+   * stop growing when the window is short so that a screen-high section still fits; the
+   * rest are fixed steps. The exceptions size themselves: on a narrow phone the code and
+   * the email address shrink to fit, and the small glyphs on the code window's tab and in
+   * the project pictures belong to those drawings.
+   */
+  --fs-hero: clamp(52px, min(6.4vw, 12vh), 96px);
+  --fs-cta: clamp(38px, min(5.2vw, 9vh), 72px);
+  --fs-title: clamp(34px, min(4.2vw, 7.2vh), 56px);
+  --fs-role: clamp(22px, 2vw, 28px);
+  --fs-typed: clamp(20px, 1.9vw, 28px);
+  --fs-h3: 24px;
+  --fs-lead: 18px;
+  --fs-body: 16px;
+  --fs-ui: 14px;
+  --fs-small: 13px;
+  --fs-micro: 12px;
 }
 
 /* Angle animated by the spinning border of the service cards. */
@@ -99,7 +120,7 @@ img {
 }
 
 .dim {
-  color: var(--faint);
+  color: var(--dim);
 }
 
 .sr-only {
@@ -121,7 +142,7 @@ img {
   justify-content: center;
   gap: 10px;
   font-weight: 600;
-  font-size: 14.5px;
+  font-size: var(--fs-ui);
   padding: 13px 22px;
   border-radius: 999px;
   white-space: nowrap;
@@ -135,12 +156,11 @@ img {
 
 .btn-sm {
   padding: 10px 17px;
-  font-size: 13.5px;
 }
 
 .btn-lg {
   padding: 16px 26px;
-  font-size: 15px;
+  font-size: var(--fs-body);
 }
 
 .btn-lime {
@@ -182,7 +202,7 @@ img {
 
 .tag {
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: var(--fs-micro);
   color: var(--muted);
   padding: 5px 10px;
   border-radius: 999px;
@@ -192,7 +212,7 @@ img {
 
 .when {
   font-family: var(--mono);
-  font-size: 12.5px;
+  font-size: var(--fs-small);
   color: var(--faint);
 }
 
@@ -214,7 +234,8 @@ img {
 .sec-head p {
   max-width: 330px;
   color: var(--muted);
-  font-size: 15px;
+  font-size: var(--fs-body);
+  line-height: 1.6;
 }
 
 .label {
@@ -222,7 +243,7 @@ img {
   align-items: center;
   gap: 10px;
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: var(--fs-small);
   letter-spacing: 0.06em;
   color: var(--lime);
 }
@@ -237,10 +258,11 @@ img {
 .sec-title {
   font-family: var(--display);
   font-weight: 600;
-  font-size: clamp(38px, 5.2vw, 68px);
-  line-height: 1;
-  letter-spacing: -0.04em;
+  font-size: var(--fs-title);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
   margin-top: 18px;
+  text-wrap: balance;
 }
 
 .sec-title .dim {
@@ -335,10 +357,6 @@ html.snap-strict {
 
   .sec-head {
     margin-bottom: clamp(32px, 6vh, 64px);
-  }
-
-  .sec-title {
-    font-size: clamp(38px, min(5.2vw, 8.4vh), 68px);
   }
 }
 

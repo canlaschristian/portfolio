@@ -24,7 +24,7 @@
 
 .stack-groups h3 {
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: var(--fs-micro);
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -39,7 +39,7 @@
 }
 
 .chip {
-  font-size: 14px;
+  font-size: var(--fs-ui);
   padding: 8px 14px;
   border-radius: 999px;
   border: 1px solid var(--line-2);
@@ -146,7 +146,7 @@
   transform: translate(-50%, -4px);
   font-style: normal;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: var(--fs-micro);
   white-space: nowrap;
   color: #0a0b05;
   background: var(--lime);

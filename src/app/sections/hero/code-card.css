@@ -31,7 +31,7 @@
   align-items: center;
   gap: 8px;
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: var(--fs-small);
   color: var(--muted);
 }
 
@@ -48,7 +48,7 @@
 /* ---------- code ---------- */
 .code {
   font-family: var(--mono);
-  font-size: 13.5px;
+  font-size: var(--fs-ui);
   line-height: 1.75;
   color: #8b8b97;
   padding: 20px 22px 8px;
@@ -100,7 +100,7 @@
   background: var(--lime-soft);
   border: 1px solid rgba(198, 244, 50, 0.25);
   font-family: var(--mono);
-  font-size: 12.5px;
+  font-size: var(--fs-small);
   color: var(--lime);
   opacity: 0;
   transform: translateY(8px);
@@ -115,8 +115,12 @@
 }
 
 @media (max-width: 640px) {
+  /*
+   * As large as the longest line allows: its 41 characters (0.6em each) and the caret have
+   * to fit between the sides of the card, all the way down to a 320px screen.
+   */
   .code {
-    font-size: 11.5px;
+    font-size: clamp(9.5px, calc((100vw - 85px) / 24.6), 12.5px);
     padding: 18px 16px 6px;
   }
 }
