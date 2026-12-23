@@ -59,7 +59,7 @@ export const EXPERIENCE: readonly Job[] = [
     year: '2024',
     title: 'Application Developer',
     employer: 'iRely',
-    note: 'up from junior after 18 months',
+    note: 'promoted from junior',
     when: 'Sep 2024 – May 2025',
     step: 'Stepping up',
     highlights: [
@@ -67,8 +67,7 @@ export const EXPERIENCE: readonly Job[] = [
       'Worked with clients on requirements.',
       'Took part in code reviews.',
     ],
-    summary:
-      'Up from junior after 18 months. Critical components, client requirements, code reviews.',
+    summary: 'Promoted from junior. Critical components, client requirements, code reviews.',
   },
   {
     year: '2025',

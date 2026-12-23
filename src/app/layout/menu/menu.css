@@ -74,6 +74,15 @@ button:hover {
 }
 
 @media (min-aspect-ratio: 1/1) and (min-width: 800px) {
+  .menu {
+    /*
+     * Where a browser enlarges all letters, the links would run into each other. The name and the
+     * links are 36.7 times as wide as the letters are large, and there are five gaps between them.
+     */
+    --most: calc((100vw - 2 * var(--pad) - 5 * 2.2vw - 20px) / 36.8 / var(--enlarged, 1));
+    font-size: min(16px, var(--most));
+  }
+
   button {
     padding: 0 14px;
     border: 2px solid;

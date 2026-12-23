@@ -10,8 +10,57 @@ section {
   font-size: 14px;
 }
 
+/*
+ * In the corner, on a line with the end of the text. The headlights shine on the road there, which
+ * is too bright for the words, so they stand on the plain colour of the section.
+ */
+.to-top {
+  position: absolute;
+  right: var(--pad);
+  bottom: var(--foot);
+  gap: 10px;
+  background: var(--bg);
+}
+
+.to-top svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 @media (min-width: 1800px) and (min-height: 940px) {
   .small-print {
     font-size: 16px;
   }
+}
+
+/* A tall screen has no room for the words there. The arrow stands beside the small print. */
+@media not ((min-aspect-ratio: 1/1) and (min-width: 800px)) {
+  :host-context(html:not(.flat)) .small-print {
+    padding-right: 64px;
+  }
+
+  :host-context(html:not(.flat)) .to-top {
+    right: 20px;
+    width: 48px;
+    padding: 0;
+  }
+
+  /* Still there for a screen reader. */
+  :host-context(html:not(.flat)) .to-top span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* The plain page can grow, so the button gets a line of its own. */
+:host-context(.flat) .to-top {
+  position: static;
+  align-self: flex-end;
+  margin-top: 14px;
 }
