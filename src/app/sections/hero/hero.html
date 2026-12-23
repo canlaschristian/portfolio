@@ -1,60 +1,34 @@
-<section #hero class="hero" id="top" appSection>
-  <canvas class="dots" appDotGrid [running]="gridRunning()" aria-hidden="true"></canvas>
-  <div class="hero-fade" aria-hidden="true"></div>
+<section id="top" tabindex="-1" aria-label="Introduction">
+  <div class="back" aria-hidden="true"><b appGiantWord="CANLAS" heights=".425 .185" hops></b></div>
+  <app-parked-jeepney />
 
-  <div class="wrap">
-    <div class="hero-copy">
-      <p class="status intro" style="--d: 80ms">
-        <span class="pulse"></span>Available for freelance &amp; full-time
-      </p>
-      <!-- Each line rises out of its own clipped box. -->
+  <div class="front">
+    <div class="copy">
       <h1>
-        <span class="line"><span style="--d: 140ms">Christian</span></span>
-        <span class="line"
-          ><span style="--d: 230ms">Canlas<span class="stop">.</span></span></span
-        >
+        <b class="visually-hidden">{{ name }}, </b><span>Full-stack .NET developer</span>
       </h1>
-      <p appRoleTyper class="intro" style="--d: 420ms"></p>
-      <p class="hero-sub intro" style="--d: 500ms">
-        I build ASP.NET APIs and Angular apps, from requirements to tested release. 3+ years in
-        production, based in {{ profile.location }}.
+      <p>
+        I used to check apps against Google Play policy. Now I build them: Angular and Ionic in
+        front, ASP.NET behind, SQL Server underneath.
       </p>
-      <div class="hero-ctas intro" style="--d: 580ms">
-        <a class="btn btn-accent btn-lg" href="#experience" appMagnet
-          >See my experience <svg class="ic arr" aria-hidden="true"><use href="#i-arrow" /></svg
-        ></a>
-        <a class="btn btn-ghost btn-lg" [appDownloadLink]="profile.cvUrl"
-          >Download CV <svg class="ic" aria-hidden="true"><use href="#i-down" /></svg
-        ></a>
-      </div>
-      <div class="links hero-links intro" style="--d: 660ms">
-        <a [href]="profile.github" target="_blank" rel="noopener"
-          >GitHub <svg class="ic" aria-hidden="true"><use href="#i-out" /></svg
-        ></a>
-        <a [href]="profile.linkedin" target="_blank" rel="noopener"
-          >LinkedIn <svg class="ic" aria-hidden="true"><use href="#i-out" /></svg
-        ></a>
-        <a [href]="'mailto:' + profile.email"
-          >Email <svg class="ic" aria-hidden="true"><use href="#i-out" /></svg
-        ></a>
+      <p>
+        <span class="nowrap">3+ years</span> full-stack. Metro Manila, GMT+8. Available for
+        freelance and <span class="nowrap">full-time</span> work.
+      </p>
+      <div class="actions">
+        <a class="btn primary" href="#contact">Get in touch</a>
+        <button class="btn" type="button" (click)="shortVersion.emit()">Short version</button>
       </div>
     </div>
 
-    <div class="code-col intro" style="--d: 460ms">
-      <div #tilt class="code-tilt">
-        <app-code-card />
-        <span class="float-chip fc1"
-          ><span><img ngSrc="icons/dotnet.svg" width="30" height="30" alt="" /></span
-        ></span>
-        <span class="float-chip fc2"
-          ><span><img ngSrc="icons/angular.svg" width="30" height="30" alt="" /></span
-        ></span>
-        <span class="float-chip fc3"
-          ><span><img ngSrc="icons/ionic.svg" width="30" height="30" alt="" /></span
-        ></span>
-      </div>
-    </div>
+    <!-- Lies over the jeepney while it is parked here. The ride puts it in place and answers it. -->
+    <button class="horn" type="button" aria-label="Beep the horn"><span>Beep!</span></button>
+
+    <p class="scroll-hint">
+      Scroll to ride the jeepney
+      <svg width="14" height="18" viewBox="0 0 14 18" aria-hidden="true">
+        <path d="M7 2v13M2 10.5 7 15.5l5-5" />
+      </svg>
+    </p>
   </div>
-
-  <a appScrollHint href="#about" aria-label="Scroll to About"></a>
 </section>

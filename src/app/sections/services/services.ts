@@ -1,13 +1,11 @@
 import { Component } from '@angular/core';
 import { SERVICES } from '../../content/services';
-import { Decode } from '../../shared/decode';
-import { Spotlight } from '../../shared/pointer';
-import { Reveal } from '../../shared/reveal';
-import { Section } from '../../shared/section-tracker';
+import { GiantWord } from '../../shared/giant-word';
 
+/** What I do, told by a fare that is passed to the driver while the change comes back. */
 @Component({
   selector: 'app-services',
-  imports: [Decode, Reveal, Section, Spotlight],
+  imports: [GiantWord],
   templateUrl: './services.html',
   styleUrl: './services.css',
 })

@@ -1,8 +1,8 @@
 # Portfolio
 
-Christian Canlas's one-page portfolio: hero, about, services, selected work, experience, stack and contact.
+Christian Canlas's portfolio: one page, told as a ride in a jeepney. Scrolling drives it. The jeepney pulls up, takes the fare from hand to hand (what I do), fills its sixteen seats (tools), drives through a town for every job, shows the projects in its windows, and stops at the last stop, where you can get in touch.
 
-It is built with Angular 22 and prerendered to static files, so it can be hosted anywhere that serves HTML. The design it implements is `docs/design/mockup-landing-v2.html`.
+It is built with Angular 22 and three.js, and prerendered to static files, so it can be hosted anywhere that serves HTML. The design it implements is `docs/design/mockup-jeepney.html`.
 
 ## Commands
 
@@ -18,34 +18,74 @@ Needs Node.js 22 (22.22.3 or newer), 24 (24.15 or newer) or 26 and up.
 
 ## Editing the content
 
-Most text and links live in `src/app/content/`:
+What you are most likely to change is in `src/app/content/`:
 
-| File            | What it holds                                             |
-| --------------- | --------------------------------------------------------- |
-| `profile.ts`    | Name, email, location, GitHub and LinkedIn links, CV file |
-| `about.ts`      | The About paragraph and the four "How I work" tiles       |
-| `services.ts`   | The three "What I build" cards                            |
-| `projects.ts`   | The project cards                                         |
-| `experience.ts` | Employers, roles, dates and bullet points                 |
-| `stack.ts`      | Skill chips and the logos in the orbit                    |
+| File            | What it holds                                                     |
+| --------------- | ----------------------------------------------------------------- |
+| `profile.ts`    | Name, email address, GitHub and LinkedIn links, CV file           |
+| `services.ts`   | The three things under "What I do"                                |
+| `tools.ts`      | The sixteen tools, one for each seat                              |
+| `experience.ts` | The five jobs. They are also the towns, and the years on the road |
+| `projects.ts`   | The three projects                                                |
 
-The rest is in the section it belongs to, under `src/app/sections/`: each section's heading is in its `.html` file, and the hero's wording, typed roles and code snippet are in `hero/`. The figures in `about/about.html` ("3+" years, "2021") and the line "Five roles, each a step up." in `experience/experience.html` are plain text, so update them when the experience changes.
+The ride counts on these numbers: three services, sixteen tools, five jobs, three projects. The tests fail if one of them is off, and a comment in each file says what else to change.
+
+The rest of the text is in the section it belongs to, in the `.html` files under `src/app/sections/`. Some of it stands in more than one place, so change it everywhere at once:
+
+- "3+ years": `sections/hero/hero.html` and `layout/short-version/short-version.html`
+- "Full-stack .NET developer": the same two, and `src/index.html`
+- "Metro Manila, GMT+8. Available for freelance and full-time work": all of these, and `sections/contact/contact.html`
+
+Some words are painted on the 3D models:
+
+| File                                   | What is painted there                                      |
+| -------------------------------------- | ---------------------------------------------------------- |
+| `src/app/ride/jeepney/wording.ts`      | Everything on the jeepney, from the visor to the mud flaps |
+| `src/app/ride/cargo/words.ts`          | The load on the roof, one word for each job                |
+| `src/app/ride/projects/screens.ts`     | The pictures of the projects on the three screens          |
+| `src/app/ride/projects/rain-covers.ts` | The words across the rain covers                           |
+| `src/app/ride/road/arch.ts`            | The greeting over the name of each town                    |
 
 Two things are still placeholders:
 
-- **CV.** Put the PDF in `public/` and set `cvUrl` in `profile.ts` to its file name. Until then the "Download CV" links do nothing.
-- **Projects.** The three cards are samples. Replace them in `projects.ts`, drop `sample: true`, and give a card a `url` to make it clickable.
+- **CV.** Put the PDF in `public/` and set `cvUrl` in `profile.ts` to its file name. Until then there is no "Download CV" link.
+- **Projects.** The three are samples, and the text above them says so. Replace them in `projects.ts`, change that text in `sections/projects/projects.html`, and paint or load their pictures in `ride/projects/screens.ts`.
+
+Three files in `public/` are pictures of the ride itself, so take them again when the jeepney changes: `jeepney-wide.webp` and `jeepney-tall.webp` stand in while the ride loads (their measures are in `sections/hero/parked-jeepney.ts`), and `preview.jpg` is what a chat or a post shows for a link to the page.
+
+## How it works
+
+The page is ordinary HTML that can be read without the ride. That is also what search engines, screen readers and old browsers get. `src/app/ride/` is fetched later, and only by a browser that can draw it. The text stays as it is until the ride is ready to start.
+
+- **Everything follows from the scroll position.** The same position always gives the same picture, so the ride runs backwards as well as forwards, and links, reload and the back button return to the right moment.
+- **Three classes on `<html>`** say what the page is doing: `flat` is the plain page, `ready` means that the ride is there, and `coming` that the jeepney is driving in. Windows less than 520 pixels high stay with the plain page. Where a browser enlarges all text, as phones have a setting for, that limit grows with it.
+- **It rests when nothing changes.** Frames are drawn only while something moves.
+- **Reduced motion** turns the ride into a few still pictures.
+- **three.js stays at exactly 0.160.0.** The ride replaces some lines of its shaders, so a newer version may look different or not start at all. Compare every scene with the design before you update it.
+
+While developing, `ride.to(section, through, change)` in the browser's console shows any moment: `ride.to(3, 0.5)` is half way through Experience. Sections count from 0.
 
 ## Where things are
 
-| Path                | What is there                                                       |
-| ------------------- | ------------------------------------------------------------------- |
-| `src/styles.css`    | Colours, fonts, text sizes and styles shared by several sections    |
-| `src/app/sections/` | One folder per section of the page                                  |
-| `src/app/layout/`   | Navigation bar and footer                                           |
-| `src/app/shared/`   | Behaviour used in more than one place (scroll reveal, toast, ...)   |
-| `src/testing/`      | Stand-ins for browser features the test environment lacks           |
-| `public/`           | Files served as they are: favicon, logos, and the CV once it exists |
+| Path                | What is there                                                               |
+| ------------------- | --------------------------------------------------------------------------- |
+| `src/styles.css`    | The global styles, from `src/styles/`: fonts, colours, shared pieces, print |
+| `src/app/sections/` | One folder per section of the page                                          |
+| `src/app/layout/`   | The menu with its cord, and the short version                               |
+| `src/app/shared/`   | What several parts use: links and history, sizes of the giant words, sounds |
+| `src/app/ride/`     | The ride, see below                                                         |
+| `src/testing/`      | Stand-ins for browser features the test environment lacks                   |
+| `public/`           | Files served as they are: favicon, pictures, and the CV once it exists      |
+
+In `src/app/ride/`, start reading at `start.ts`, `engine.ts` and `scenery.ts`:
+
+| Path                                    | What is there                                                    |
+| --------------------------------------- | ---------------------------------------------------------------- |
+| `layout.ts`, `route.ts`, `cameras.ts`   | From the scroll position to the place on the road and the camera |
+| `jeepney/`                              | The model of the jeepney and its painted boards                  |
+| `people/`                               | The passengers, the driver, and those who wait along the road    |
+| `cargo/`, `fare/`, `road/`, `projects/` | The load, the coin, the five towns, the windows with the screens |
+| `studio/`                               | Light, shadows, reflections and sharpness                        |
 
 ## Deploying
 
@@ -53,7 +93,13 @@ The site is published with GitHub Pages at https://canlaschristian.github.io/por
 
 To host it somewhere else: `npm run build` writes a complete static site to `dist/portfolio/browser`. Upload that folder to any static host. The page is prerendered, so its content is in the HTML before any JavaScript runs.
 
-If the site will sit in a sub-folder instead of at the root of a domain (say `https://example.com/portfolio/`), build it with `npm run build -- --base-href /portfolio/`.
+If the site will sit in a sub-folder instead of at the root of a domain (say `https://example.com/portfolio/`), build it with both of these options. The second one is for the addresses of the fonts:
+
+```
+npm run build -- --base-href /portfolio/ --deploy-url /portfolio/
+```
+
+The addresses for link previews in `src/index.html` are whole ones, so change them when the site moves.
 
 ## Accessibility
 
@@ -61,5 +107,5 @@ If the site will sit in a sub-folder instead of at the root of a domain (say `ht
 
 ## Credits
 
-- Fonts: Geist and Geist Mono (SIL Open Font License), bundled through Fontsource.
-- Logos in `public/icons/`: Devicon (MIT) and Simple Icons (CC0). The logos remain trademarks of their owners.
+- Fonts: Geist, Big Shoulders Display and Sansita Swashed (SIL Open Font License), bundled through Fontsource.
+- 3D: three.js (MIT). The jeepney, the people and everything around them are made in code; there are no model files.

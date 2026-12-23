@@ -1,23 +1,26 @@
-import { FakeIntersectionObserver } from './testing/fake-intersection-observer';
+import { fakeMatchMedia, useMedia } from './testing/fake-media';
 
-// Browser APIs the page relies on that jsdom does not provide.
-globalThis.IntersectionObserver = FakeIntersectionObserver;
+// Browser features that the page relies on and jsdom does not provide.
+globalThis.matchMedia = fakeMatchMedia;
+globalThis.scrollTo = () => undefined;
 
-globalThis.matchMedia ??= (query: string) =>
-  ({
-    matches: false,
-    media: query,
-    onchange: null,
-    addEventListener: () => {},
-    removeEventListener: () => {},
-    addListener: () => {},
-    removeListener: () => {},
-    dispatchEvent: () => false,
-  }) satisfies MediaQueryList;
+HTMLDialogElement.prototype.showModal = function () {
+  this.open = true;
+};
+HTMLDialogElement.prototype.close = function () {
+  this.open = false;
+};
 
-// jsdom logs a "not implemented" error for canvas; the dot grid simply stays blank in unit tests.
+// Without a drawing context there is no ride: the page stays plain, as in a browser without WebGL.
 HTMLCanvasElement.prototype.getContext = () => null;
 
 beforeEach(() => {
-  FakeIntersectionObserver.instances.length = 0;
+  document.documentElement.className = 'flat';
+  history.replaceState(null, '', '/');
+  useMedia();
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });

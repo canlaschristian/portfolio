@@ -1,0 +1,51 @@
+/*
+ * Until the letters have arrived, a font that every device has stands in for them. It is stretched
+ * to the same measures, so that no line moves or breaks differently when they swap.
+ */
+@font-face {
+  font-family: 'Word stand-in';
+  font-weight: 900;
+  src:
+    local('Arial Bold'), local('Arial-BoldMT'), local('Roboto Bold'), local('Roboto-Bold'),
+    local('Liberation Sans Bold');
+  size-adjust: 113.5%;
+  ascent-override: 86.7%;
+  descent-override: 18.8%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Sign stand-in';
+  font-weight: 800 900;
+  src:
+    local('Arial Bold'), local('Arial-BoldMT'), local('Roboto Bold'), local('Roboto-Bold'),
+    local('Liberation Sans Bold');
+  size-adjust: 76%;
+  ascent-override: 129.5%;
+  descent-override: 28%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Text stand-in';
+  font-weight: 400;
+  src:
+    local('Arial'), local('ArialMT'), local('Roboto'), local('Roboto-Regular'),
+    local('Liberation Sans');
+  size-adjust: 101.4%;
+  ascent-override: 99.1%;
+  descent-override: 29.1%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Text stand-in';
+  font-weight: 500 700;
+  src:
+    local('Arial Bold'), local('Arial-BoldMT'), local('Roboto Bold'), local('Roboto-Bold'),
+    local('Liberation Sans Bold');
+  size-adjust: 99.4%;
+  ascent-override: 101.1%;
+  descent-override: 29.7%;
+  line-gap-override: 0%;
+}

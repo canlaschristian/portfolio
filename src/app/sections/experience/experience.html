@@ -1,60 +1,47 @@
-<section #section class="sec" id="experience" appSection>
-  <div class="wrap">
-    <div class="sec-head">
-      <div>
-        <span class="label" appReveal appDecode="04 — Experience"></span>
-        <h2 class="sec-title" [appReveal]="80">
-          Where I've worked. <span class="dim">Five roles, each a step up.</span>
-        </h2>
+<section id="experience" tabindex="-1" aria-labelledby="experience-title">
+  <!-- The colour of the next town, which comes up the screen with the road. -->
+  <div class="back" aria-hidden="true"><i class="next-ground"></i></div>
+
+  <div class="front">
+    <div class="copy">
+      <div class="intro">
+        <h2 id="experience-title">Experience</h2>
+        <!-- A small road with the five stops on it. A little jeepney drives along with the big one. -->
+        <nav class="route-map" aria-label="Jump to a job">
+          @for (job of jobs; track job.year) {
+            <a
+              data-smooth
+              [href]="'#job-' + ($index + 1)"
+              [attr.aria-label]="job.year + ', ' + job.employer"
+            >
+              {{ job.year }}
+            </a>
+          }
+        </nav>
+        <p class="lead">
+          <b lang="fil">Biyahe</b> means “trip”. Mine went from checking other people’s apps to
+          full-stack .NET work at Global-health.<span class="ride-only">
+            Every job put one more thing on the roof.</span
+          >
+        </p>
       </div>
-    </div>
 
-    <div class="tl">
-      <div #rail class="tl-rail" aria-hidden="true"><i class="tl-fill"></i></div>
-      <ol>
-        <!-- The open slot at the top of the line. -->
-        <li class="tl-item tl-next" appReveal [class.on]="reached() > 0">
-          <span class="tl-year">Next</span>
-          <i #dot class="tl-dot" aria-hidden="true"></i>
-          <div class="tl-card">
+      <ol class="jobs">
+        @for (job of jobs; track job.year) {
+          <li class="card job" tabindex="-1" [id]="'job-' + ($index + 1)" [class.on]="$first">
             <div>
-              <span class="tl-chapter">Next chapter</span>
-              <h3>Your team, or your project.</h3>
+              <h3>{{ job.title }}</h3>
+              <p class="employer">{{ job.employer }}{{ job.note ? ', ' + job.note : '' }}</p>
+              <ul>
+                @for (highlight of job.highlights; track highlight) {
+                  <li>{{ highlight }}</li>
+                }
+              </ul>
             </div>
-            <div class="tl-next-go">
-              <p>Available for freelance and full-time work.</p>
-              <a class="btn btn-ghost btn-sm" href="#contact"
-                >Let's talk <svg class="ic arr" aria-hidden="true"><use href="#i-arrow" /></svg
-              ></a>
-            </div>
-          </div>
-        </li>
-
-        @for (role of roles; track role.when) {
-          <li class="tl-item" appReveal [class.on]="reached() > $index + 1">
-            <span class="tl-year">{{ role.years }}</span>
-            <i #dot class="tl-dot" aria-hidden="true"></i>
-            <article class="tl-card" appSpotlight>
-              <header>
-                <span class="tl-chapter">{{ role.chapter }}</span>
-                <h3>{{ role.title }}</h3>
-                <p class="tl-co">
-                  {{ role.employer }} <span class="when">{{ role.when }}</span>
-                </p>
-              </header>
-              <div>
-                <ul class="tl-list">
-                  @for (highlight of role.highlights; track highlight) {
-                    <li>{{ highlight }}</li>
-                  }
-                </ul>
-                <div class="tags">
-                  @for (tag of role.tags; track tag) {
-                    <span class="tag">{{ tag }}</span>
-                  }
-                </div>
-              </div>
-            </article>
+            <footer>
+              <span>{{ job.when }}</span>
+              <span>{{ job.step }}</span>
+            </footer>
           </li>
         }
       </ol>

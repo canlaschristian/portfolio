@@ -1,156 +1,81 @@
-:host {
-  display: block;
+section {
+  --len: 270vh;
+  --bg: var(--mango);
+  --fg: var(--ink);
+  --word: #e8391f;
 }
 
-.services {
+.beats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 18px;
+  gap: 2px;
 }
 
-.svc {
-  display: flex;
-  flex-direction: column;
-  padding: 30px 30px 28px;
-  border-radius: var(--r-lg);
-  background: linear-gradient(180deg, var(--panel), var(--bg-2));
-  border: 1px solid var(--line);
+.beats li {
+  position: relative;
+  padding: 9px 0 9px 40px;
+  transition: color 0.25s;
 }
 
-/* An arc of the accent that circles the border while the card is hovered. `--a` is registered in styles.css. */
-.svc::after {
-  content: '';
+/* The fare: a coin with a pair of braces on it. It is small until its turn comes. */
+.beats li::before {
+  content: '{ }';
   position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  padding: 1px;
-  background: conic-gradient(
-    from var(--a),
-    transparent 0deg 230deg,
-    var(--accent) 300deg,
-    transparent 360deg
-  );
-  /* Show the gradient only in the 1px padding ring. */
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  mask-composite: exclude;
-  opacity: 0;
-  transition: opacity 0.4s;
-  pointer-events: none;
-}
-
-.svc:hover::after {
-  opacity: 1;
-  animation: spin 3.2s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    --a: 360deg;
-  }
-}
-
-.svc-ic {
-  width: 50px;
-  height: 50px;
-  border-radius: 15px;
+  left: 0;
+  top: 9px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
   display: grid;
   place-items: center;
-  font-size: 23px;
-  color: var(--accent);
-  background: var(--accent-soft);
-  border: 1px solid var(--accent-line);
+  font: 700 12px/1 var(--text);
+  letter-spacing: -0.06em;
+  background: var(--ink);
+  color: var(--mango);
+  transform: scale(0.32);
+  transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 
-.svc-ic .ic {
-  stroke-width: 1.8;
+.beats .on::before,
+:host-context(.flat) .beats li::before {
+  transform: none;
 }
 
-.svc h3 {
-  margin-top: 26px;
-  font-size: var(--fs-h3);
-  font-weight: 600;
-  line-height: 1.25;
-  letter-spacing: -0.025em;
+:host-context(html:not(.flat)) .beats li {
+  cursor: pointer;
 }
 
-.svc > p {
-  margin: 8px 0 20px;
-  color: var(--muted);
-  line-height: 1.6;
+:host-context(html:not(.flat)) .beats li:not(.on) {
+  color: rgb(20 19 26 / 0.74);
 }
 
-/* ---------- what the service includes ---------- */
-.svc-list {
-  display: grid;
-  gap: 10px;
-  padding-top: 18px;
-  margin-bottom: 26px;
-  border-top: 1px solid var(--line);
-  font-size: 15px;
-}
+@media not ((min-aspect-ratio: 1/1) and (min-width: 800px)) {
+  section {
+    --len: 250vh;
+  }
 
-.svc-list li {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-}
+  .beats li {
+    padding: 5px 0 5px 34px;
+  }
 
-/* The ticks draw themselves in, one after another (`--i`), when the card appears. */
-.svc-list .ic {
-  width: 15px;
-  height: 15px;
-  margin-top: 4px;
-  color: var(--accent);
-  stroke-width: 2.4;
-  stroke-dasharray: 24;
-  stroke-dashoffset: 24;
-  transition: stroke-dashoffset 0.6s var(--ease) calc(var(--i, 0) * 110ms + 350ms);
-}
-
-.svc.in .svc-list .ic {
-  stroke-dashoffset: 0;
-}
-
-.svc .tags {
-  margin-top: auto;
-}
-
-@media (max-width: 980px) {
-  .services {
-    grid-template-columns: minmax(0, 1fr);
+  .beats li::before {
+    width: 24px;
+    height: 24px;
+    top: 5px;
+    font-size: 11px;
   }
 }
 
-/* Desktop with mouse or trackpad: the cards give way on a short window, to stay on one screen. */
-@media (min-width: 981px) and (hover: hover) and (pointer: fine) {
-  .svc {
-    padding: clamp(20px, 3.2vh, 30px) 30px clamp(20px, 3vh, 28px);
+/* Small screens: one service open at a time. */
+@media (max-width: 600px), (max-width: 1000px) and (max-height: 600px) {
+  :host-context(html:not(.flat)) .beats li:not(.on) p {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 
-  .svc h3 {
-    margin-top: clamp(14px, 2.8vh, 26px);
-  }
-
-  .svc > p {
-    margin-bottom: clamp(12px, 2.2vh, 20px);
-  }
-
-  .svc-list {
-    gap: clamp(6px, 1.1vh, 10px);
-    padding-top: clamp(12px, 2vh, 18px);
-    margin-bottom: clamp(16px, 2.8vh, 26px);
-  }
-}
-
-/* Without JavaScript the cards never "appear", so the ticks are simply there. */
-@media (scripting: none) {
-  .svc-list .ic {
-    stroke-dashoffset: 0;
+  :host-context(html:not(.flat)) .beats .on p {
+    min-height: 2lh;
   }
 }

@@ -1,0 +1,38 @@
+<dialog
+  #sheet
+  id="sheet"
+  aria-labelledby="sheet-title"
+  (pointerdown)="pressed = $event.target"
+  (click)="closeOutside($event)"
+>
+  <article>
+    <header>
+      <h2 id="sheet-title">{{ name }}</h2>
+      <button class="btn" type="button" (click)="sheet.close()">Close</button>
+    </header>
+
+    <p>
+      Full-stack .NET developer, <span class="nowrap">3+ years</span>. Metro Manila, GMT+8.
+      Available for freelance and full-time work.
+    </p>
+
+    <section>
+      <h3>Tools</h3>
+      <p>{{ tools }}.</p>
+    </section>
+
+    <section>
+      <h3>Experience</h3>
+      <dl>
+        @for (job of jobs; track job.when) {
+          <div>
+            <dt>{{ job.title }}, {{ job.employer }}</dt>
+            <dd>{{ job.when }}. {{ job.summary }}</dd>
+          </div>
+        }
+      </dl>
+    </section>
+
+    <app-contact-links />
+  </article>
+</dialog>

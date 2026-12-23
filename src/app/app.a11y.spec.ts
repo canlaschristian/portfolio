@@ -33,12 +33,15 @@ describe('App accessibility', () => {
     expect(await problems()).toEqual([]);
   });
 
-  it('has none with the phone menu open either', async () => {
-    const menuButton: HTMLButtonElement = fixture.nativeElement.querySelector('.menu-btn');
-    // Only phone-sized screens show the menu button. jsdom ignores the media query that
-    // reveals it there, and axe skips what is hidden.
-    menuButton.style.display = 'grid';
-    menuButton.click();
+  it('has none with the short version open either', async () => {
+    fixture.nativeElement.querySelector('.menu button').click();
+    await fixture.whenStable();
+
+    expect(await problems()).toEqual([]);
+  });
+
+  it('has none while it says where to write to', async () => {
+    fixture.nativeElement.querySelector('#contact [data-brake]').click();
     await fixture.whenStable();
 
     expect(await problems()).toEqual([]);

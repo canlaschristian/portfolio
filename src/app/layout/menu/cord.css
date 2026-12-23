@@ -1,0 +1,74 @@
+:host {
+  position: relative;
+}
+
+.rope {
+  position: absolute;
+  left: calc(100% + var(--pad) * 0.6 - 22px);
+  top: 0;
+  width: 44px;
+  height: 112px;
+  touch-action: none;
+  cursor: grab;
+  transform: translateY(var(--pull, 0));
+  transition: transform 0.7s cubic-bezier(0.2, 2.4, 0.35, 1);
+}
+
+.rope::before {
+  content: '';
+  position: absolute;
+  left: 21px;
+  top: -90px;
+  bottom: 30px;
+  width: 2px;
+  background: currentColor;
+}
+
+/* The handle. */
+.rope::after {
+  content: '';
+  position: absolute;
+  left: 7px;
+  bottom: 0;
+  box-sizing: border-box;
+  width: 30px;
+  height: 32px;
+  border: 4px solid;
+  border-radius: 45% 45% 50% 50%;
+}
+
+:host(:hover) .rope,
+:host(:focus-visible) .rope {
+  --pull: 7px;
+}
+
+:host(.held) .rope {
+  transition: none;
+  cursor: grabbing;
+}
+
+:host(.rung) .rope {
+  --pull: 34px !important;
+  transition-duration: 0.09s;
+}
+
+/* Over the road and the arches it needs a light edge. */
+:host-context([data-on='experience']) .rope::before {
+  box-shadow: 0 0 0 2px var(--paper);
+}
+
+:host-context([data-on='experience']) .rope::after {
+  box-shadow:
+    0 0 0 2px var(--paper),
+    inset 0 0 0 2px var(--paper);
+}
+
+:host-context(.flat) .rope {
+  display: none;
+}
+
+@media not ((min-aspect-ratio: 1/1) and (min-width: 800px)) {
+  .rope {
+    display: none;
+  }
+}
