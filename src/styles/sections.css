@@ -30,7 +30,9 @@ main section {
 .front {
   z-index: 3;
   height: 100svh;
-  padding: 84px var(--pad) clamp(28px, 6.5vh, 64px);
+  /* The space below the text. */
+  --foot: clamp(28px, 6.5vh, 64px);
+  padding: 84px var(--pad) var(--foot);
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -65,7 +67,8 @@ html:not(.flat) section:not(#contact) > .front {
 
 @media not ((min-aspect-ratio: 1/1) and (min-width: 800px)) {
   .front {
-    padding: 66px 20px max(18px, env(safe-area-inset-bottom));
+    --foot: max(18px, env(safe-area-inset-bottom));
+    padding: 66px 20px var(--foot);
   }
 
   .copy {

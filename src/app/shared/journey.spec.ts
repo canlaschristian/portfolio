@@ -51,6 +51,21 @@ describe('Journey', () => {
       expect(document.activeElement?.id).toBe('job-3');
     });
 
+    it('leads from the last stop back to the first screen', async () => {
+      await open();
+      scroll(5 * SECTION);
+      const back = [...page.querySelectorAll<HTMLAnchorElement>('#contact a')].find(
+        (one) => one.textContent?.trim() === 'Back to top',
+      );
+      expect(back).toBeDefined();
+
+      back!.click();
+
+      expect(window.scrollY).toBe(0);
+      expect(location.hash).toBe('#top');
+      expect(document.activeElement?.id).toBe('top');
+    });
+
     it('leaves a click with the Ctrl key to the browser, which opens a new tab', async () => {
       await open();
       const click = new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true });
