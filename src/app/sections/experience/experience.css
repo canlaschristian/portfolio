@@ -1,206 +1,304 @@
-:host {
-  display: block;
+section {
+  --len: 520vh;
+  --bg: var(--sky);
+  --fg: var(--ink);
 }
 
-.tl {
-  position: relative;
-  /* Where the line runs: the middle of the gap between the years and the cards. */
-  --rail: 126px;
-}
-
-/* ---------- the line ---------- */
-.tl-rail {
-  position: absolute;
-  left: var(--rail);
-  top: 34px;
-  bottom: 34px;
-  width: 1px;
-  background: var(--line-2);
-}
-
-/* The part already scrolled past. Experience sets `--tl`; without it the line is full. */
-.tl-fill {
-  position: absolute;
-  inset: 0;
-  background: var(--accent);
-  box-shadow: 0 0 12px rgb(var(--accent-rgb) / 0.7);
-  transform-origin: top;
-  transform: scaleY(var(--tl, 1));
-}
-
-/* ---------- entries ---------- */
-ol {
-  display: grid;
-  gap: 14px;
-}
-
-.tl-item {
-  position: relative;
-  display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);
-  column-gap: 60px;
-  align-items: start;
-}
-
-.tl-year {
-  padding-top: 25px;
-  text-align: right;
-  font-family: var(--mono);
-  font-size: var(--fs-small);
-  color: var(--faint);
-  transition: color 0.4s;
-}
-
-.tl-dot {
-  position: absolute;
-  left: calc(var(--rail) - 5px);
-  top: 29px;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: var(--bg);
-  border: 1.5px solid var(--faint);
-  transition:
-    background 0.4s,
-    border-color 0.4s,
-    box-shadow 0.4s;
-}
-
-/* `.on` arrives as the line reaches the dot. */
-.tl-item.on .tl-year {
-  color: var(--text);
-}
-
-.tl-item.on .tl-dot {
-  background: var(--accent);
-  border-color: var(--accent);
-  box-shadow: 0 0 0 5px var(--accent-soft);
-}
-
-.tl-card {
-  display: grid;
-  grid-template-columns: minmax(210px, 0.72fr) minmax(0, 1.5fr);
-  gap: 14px 40px;
-  padding: 24px 28px 26px;
-  border-radius: var(--r-lg);
-  background: linear-gradient(180deg, var(--panel), var(--bg-2));
-  border: 1px solid var(--line);
-  overflow: hidden;
-  transition: border-color 0.4s;
-}
-
-.tl-item.on .tl-card {
-  border-color: var(--line-2);
-}
-
-.tl-chapter {
-  font-family: var(--mono);
-  font-size: var(--fs-micro);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--faint);
-}
-
-.tl-card h3 {
-  margin-top: 8px;
-  font-size: 22px;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.025em;
-}
-
-.tl-co {
-  margin-top: 8px;
-  font-weight: 500;
-}
-
-.tl-co .when {
-  display: block;
-  margin-top: 2px;
-  font-weight: 400;
-}
-
-.tl-list {
-  display: grid;
-  gap: 8px;
-  color: var(--muted);
-}
-
-.tl-list li {
-  position: relative;
-  padding-left: 20px;
-}
-
-.tl-list li::before {
-  content: '';
+/* `ride/road/ground.ts` turns and moves this sheet, so that its edge follows the road. */
+.next-ground {
   position: absolute;
   left: 0;
-  top: 0.75em;
-  width: 9px;
-  height: 1px;
-  background: var(--faint);
+  top: -150vmax;
+  width: 300vmax;
+  height: 300vmax;
+  transform-origin: 0 50%;
+  visibility: hidden;
+  will-change: transform;
 }
 
-.tl-card .tags {
-  margin-top: 16px;
+.copy {
+  position: relative;
+  height: 100%;
+  align-content: space-between;
+  width: min(25rem, 28vw);
 }
 
-/* ---------- the open slot at the top of the line ---------- */
-.tl-next .tl-card {
-  background: none;
-  border-style: dashed;
-  border-color: var(--line-2);
-  align-items: center;
+.intro {
+  display: grid;
+  gap: 6px;
+  padding: 16px 20px 18px;
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
 }
 
-.tl-next .tl-dot {
-  border-style: dashed;
+.route-map {
+  display: none;
 }
 
-.tl-next-go {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px 24px;
-  color: var(--muted);
+/* ---------- the jobs: all in the same place, one at a time ---------- */
+
+.jobs {
+  display: grid;
+  align-items: end;
 }
 
-/* ---------- responsive ---------- */
-@media (max-width: 980px) {
-  .tl-card {
-    grid-template-columns: minmax(0, 1fr);
+/* The old card leaves before the new one arrives, so two texts never lie on top of each other. */
+.job {
+  grid-area: 1 / 1;
+  scroll-margin-top: 80px;
+  opacity: 0;
+  transform: translateY(26px);
+  transition:
+    opacity 0.1s,
+    transform 0s 0.1s;
+}
+
+.job.on {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.22s 0.09s,
+    transform 0.4s 0.09s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.job ul {
+  display: grid;
+  gap: 4px;
+}
+
+.employer {
+  font-weight: 600;
+}
+
+/* ---------- wide screens: the opening card at the top, the jobs at the bottom ---------- */
+
+@media (min-aspect-ratio: 1/1) and (min-width: 800px) {
+  :host-context(html:not(.flat)) .intro {
+    margin: 0 20px 0 -20px;
+  }
+
+  /* The cards stand on the bottom line, whatever is above them. */
+  :host-context(html:not(.flat)) .jobs {
+    position: absolute;
+    inset: auto 20px 0 -20px;
+  }
+
+  .job h3 {
+    font-size: 2.35rem;
+    line-height: 0.98;
+  }
+
+  .employer {
+    font-size: 1.1rem;
+  }
+
+  @media (max-height: 640px) {
+    .job h3 {
+      font-size: 1.75rem;
+    }
+  }
+
+  /*
+   * The route map. It is drawn without gradients: compiling them made the ride stutter once, just
+   * as the road came into view.
+   */
+  :host-context(html:not(.flat)) .route-map {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    margin: 4px -10px 0;
+  }
+
+  .route-map::before {
+    content: '';
+    position: absolute;
+    inset: 8px 0 auto;
+    height: 16px;
+    border-radius: 8px;
+    background: #44434f;
+  }
+
+  /* The little jeepney. `--go`: how far it has come, from 0 to 1. */
+  .route-map::after {
+    content: '';
+    position: absolute;
+    left: calc(10% + 80% * var(--go, 0));
+    top: 6px;
+    width: 34px;
+    height: 20px;
+    margin-left: -17px;
+    border: 2px solid var(--ink);
+    border-radius: 4px 6px 6px 4px;
+    background: #e8ecef;
+    box-shadow:
+      inset -8px 0 #e8ecef,
+      inset -12px 0 var(--cobalt);
+  }
+
+  .route-map a {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    align-content: end;
+    min-height: max(58px, 3.75rem);
+    font: 800 min(1.3rem, 2.1vw) / 1 var(--sign);
+    color: #5b5866;
+    text-decoration: none;
+  }
+
+  /* A stop, and the dashes on the road beside it. */
+  .route-map a::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 10px;
+    width: 12px;
+    height: 12px;
+    margin-left: -6px;
+    border-radius: 50%;
+    background: var(--yellow);
+  }
+
+  .route-map a::after {
+    content: '';
+    position: absolute;
+    inset: 15px 0 auto;
+    border-top: 2px dashed var(--cream);
+  }
+
+  .route-map a:hover {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .route-map [aria-current] {
+    color: var(--ink);
+    font-size: min(1.7rem, 2.7vw);
+  }
+
+  /* After the first stop the opening line makes room. */
+  .intro .lead {
+    max-height: 12em;
+    overflow: clip;
+    transition:
+      max-height 0.35s,
+      opacity 0.25s;
+  }
+
+  :host-context(html:not(.flat)) .intro.brief .lead {
+    max-height: 0;
+    margin-top: -6px;
+    opacity: 0;
+  }
+
+  /* A low window: no room for the opening line, or not even for the heading; see `ride/measure.ts`. */
+  :host-context(html:not(.flat)) .intro.tight .lead {
+    display: none;
+  }
+
+  :host-context(html:not(.flat)) .intro.tighter {
+    padding-block: 8px;
+  }
+
+  :host-context(html:not(.flat)) .intro.tighter h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  :host-context(html:not(.flat)) .intro.tighter ~ .jobs footer span + span {
+    display: none;
   }
 }
 
-@media (max-width: 760px) {
-  /* The line moves to the left edge and the years sit above their cards. */
-  .tl {
-    --rail: 5px;
+/* ---------- tall screens: the opening card is the first of the cards ---------- */
+
+@media not ((min-aspect-ratio: 1/1) and (min-width: 800px)) {
+  .copy {
+    width: auto;
   }
 
-  .tl-rail {
-    top: 8px;
-    bottom: 60px;
+  :host-context(html:not(.flat)) .copy {
+    height: auto;
+    align-items: end;
   }
 
-  .tl-item {
-    grid-template-columns: minmax(0, 1fr);
-    padding-left: 28px;
+  :host-context(html:not(.flat)) .intro,
+  :host-context(html:not(.flat)) .jobs {
+    grid-area: 1 / 1;
+    margin: 0;
   }
 
-  .tl-year {
-    padding: 0 0 10px;
-    text-align: left;
+  :host-context(html:not(.flat)) .intro {
+    opacity: 0;
+    transform: translateY(26px);
+    transition:
+      opacity 0.28s,
+      transform 0.38s cubic-bezier(0.2, 0.8, 0.3, 1);
   }
 
-  .tl-dot {
-    top: 4px;
+  :host-context(html:not(.flat)) .intro.on {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* "2 of 5" */
+  :host-context(html:not(.flat)) .jobs {
+    counter-reset: stop;
+  }
+
+  .job {
+    counter-increment: stop;
+  }
+
+  :host-context(html:not(.flat)) .employer {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  :host-context(html:not(.flat)) .employer::after {
+    content: counter(stop) ' of 5';
+    flex: none;
   }
 }
 
-@media (max-width: 640px) {
-  .tl-card {
-    padding: 20px 20px 22px;
-  }
+/* ---------- the plain page: every job with a card of its own ---------- */
+
+:host-context(.flat) .back {
+  display: none;
+}
+
+/* No giant word above it, so the heading has to keep clear of the menu by itself. */
+:host-context(.flat) .front {
+  padding-top: 76px;
+}
+
+:host-context(.flat) .copy {
+  width: 100%;
+  max-width: none;
+  height: auto;
+}
+
+:host-context(.flat) .intro {
+  max-width: 36rem;
+}
+
+:host-context(.flat) .jobs {
+  position: static;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  align-items: stretch;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+:host-context(.flat) .job {
+  grid-area: auto;
+  align-content: space-between;
+  opacity: 1;
+  transform: none;
 }

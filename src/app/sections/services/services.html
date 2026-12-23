@@ -1,41 +1,24 @@
-<section class="sec" id="services" appSection>
-  <div class="wrap">
-    <div class="sec-head">
-      <div>
-        <span class="label" appReveal appDecode="02 — Services"></span>
-        <h2 class="sec-title" [appReveal]="80">
-          What I build. <span class="dim">From API to UI.</span>
-        </h2>
-      </div>
-      <p [appReveal]="160">
-        For clients who need it shipped, and teams who need an extra pair of hands.
-      </p>
-    </div>
+<section id="work" tabindex="-1" aria-labelledby="work-title">
+  <div class="back" aria-hidden="true"><b appGiantWord="BAYAD PO" heights=".3 .11"></b></div>
 
-    <div class="services">
-      @for (service of services; track service.title) {
-        <article class="svc" appSpotlight [appReveal]="$index * 110">
-          <div class="svc-ic">
-            <svg class="ic" aria-hidden="true"><use [attr.href]="'#i-' + service.icon" /></svg>
-          </div>
-          <h3>{{ service.title }}</h3>
-          <p>{{ service.summary }}</p>
-          <ul class="svc-list">
-            @for (line of service.includes; track line) {
-              <li>
-                <svg class="ic" [style.--i]="$index" aria-hidden="true">
-                  <use href="#i-check" /></svg
-                >{{ line }}
-              </li>
-            }
-          </ul>
-          <div class="tags">
-            @for (tag of service.tags; track tag) {
-              <span class="tag">{{ tag }}</span>
-            }
-          </div>
-        </article>
-      }
+  <div class="front">
+    <div class="copy">
+      <h2 id="work-title">What I do</h2>
+      <p class="lead">
+        <b lang="fil">Bayad po</b> means “here’s my fare”. On a jeepney, a shared Filipino minibus,
+        riders pass it along to the driver and pass your change back. A web request makes the same
+        trip, and I build all of it.
+      </p>
+
+      <!-- In the ride the fare travels from one to the next, and marks where it is. -->
+      <ol class="beats">
+        @for (service of services; track service.title) {
+          <li [class.on]="$first">
+            <h3>{{ service.title }}</h3>
+            <p>{{ service.summary }}</p>
+          </li>
+        }
+      </ol>
     </div>
   </div>
 </section>

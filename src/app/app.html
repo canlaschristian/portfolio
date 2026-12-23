@@ -1,21 +1,13 @@
-<!-- The shapes of the drawn icons; sections show them with <use href="#i-…">. -->
-<app-icon-sprite />
+<app-menu (shortVersion)="sheet.open()" />
 
-<app-nav />
-
-<main>
-  <app-hero />
-  <app-about />
+<main (focusin)="journey.followFocus($event)">
+  <app-hero (shortVersion)="sheet.open()" />
   <app-services />
-  <app-work />
+  <app-tools />
   <app-experience />
-  <app-stack />
+  <app-projects />
   <app-contact />
 </main>
 
-<app-footer />
-
-<!-- Its text is only present while a message is showing, so screen readers announce each one. -->
-<div class="toast" role="status" aria-live="polite" [class.show]="toast.visible()">
-  {{ toast.text() }}
-</div>
+<app-ride />
+<app-short-version #sheet />

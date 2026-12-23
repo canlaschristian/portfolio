@@ -1,0 +1,177 @@
+/* ---------- colours and fonts ---------- */
+
+:root {
+  color-scheme: light;
+
+  --teal: #0b6e75;
+  --mango: #ffb71b;
+  --pink: #ff9fc2;
+  --sky: #8fd3f0;
+  --cobalt: #1b3fb5;
+  --cream: #fff4d6;
+  --paper: #fffaf0;
+  --ink: #14131a;
+  --red: #c81d17;
+  --yellow: #ffc21f;
+
+  /* The giant words, the headings, and everything that is meant to be read. */
+  --word-font: 'Big Shoulders Display', 'Word stand-in', Impact, sans-serif;
+  --sign: 'Big Shoulders Display', 'Sign stand-in', 'Arial Narrow', Impact, sans-serif;
+  --text: 'Geist Variable', 'Text stand-in', system-ui, sans-serif;
+
+  /* The space at the sides of the page. */
+  --pad: clamp(20px, 4.6vw, 76px);
+}
+
+/* ---------- plain elements ---------- */
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+}
+
+html {
+  background: var(--teal);
+  -webkit-text-size-adjust: 100%;
+  /*
+   * Not for any text, because `body` has a font of its own. The build puts the rules of a font right
+   * into the page if it finds the name in a rule like this one, and not if it is in a variable. With
+   * them, the first words that a visitor sees already have the right size.
+   */
+  font-family:
+    'Big Shoulders Display', 'Word stand-in', 'Sign stand-in', 'Geist Variable', 'Text stand-in',
+    'Sansita Swashed', sans-serif;
+}
+
+body {
+  font: 17px/1.5 var(--text);
+  color: var(--ink);
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--sign);
+  font-weight: 800;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: clamp(2.5rem, 4vw, 3.5rem);
+}
+
+h3 {
+  font-size: 1.6rem;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+ul,
+ol {
+  list-style: none;
+  padding: 0;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+/* Links lead to a section and move the focus there. The whole screen needs no ring around it. */
+section:focus {
+  outline: none;
+}
+
+@media not ((min-aspect-ratio: 1/1) and (min-width: 800px)) {
+  body {
+    font-size: 16px;
+    line-height: 1.45;
+  }
+
+  h2 {
+    font-size: 2.35rem;
+  }
+
+  h3 {
+    font-size: 1.35rem;
+  }
+}
+
+@media (min-width: 1800px) and (min-height: 940px) {
+  html {
+    font-size: 118.75%;
+  }
+
+  body {
+    font-size: 20px;
+  }
+}
+
+@media (max-height: 620px) {
+  body {
+    font-size: 15px;
+  }
+
+  h2 {
+    font-size: 2.1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/*
+ * The page behind the short version stays where it is. The place of its scrollbar is kept free, so
+ * that nothing moves sideways, and takes the colour of the dark around the sheet.
+ */
+@media screen {
+  html:has(dialog[open]) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+    background: rgb(10 10 22);
+  }
+}
+
+/* A button that needs JavaScript is of no use without it. */
+@media (scripting: none) {
+  button {
+    display: none !important;
+  }
+}
+
+/* ---------- helpers ---------- */
+
+.nowrap {
+  white-space: nowrap;
+}
+
+/* Only for screen readers. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* About something that only the ride shows, and the other way round. */
+.flat .ride-only,
+html:not(.flat) .plain-only {
+  display: none;
+}

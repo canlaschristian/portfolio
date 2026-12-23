@@ -1,267 +1,82 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { removeFakeFonts, useFakeFonts } from '../testing/fake-fonts';
 import { App } from './app';
-import { Toast } from './shared/toast';
-
-const DESKTOP = '(min-width: 981px) and (hover: hover) and (pointer: fine)';
-
-/** Listeners the page has put on media queries, by query. */
-let mediaListeners: Map<string, () => void>;
-/** The queries that currently match; change it and call `mediaChanged()` to simulate a change. */
-let matchingMedia: string[];
-
-/** Makes `matchMedia` report a match for exactly the given queries. */
-function stubMatchMedia(...matching: string[]): void {
-  matchingMedia = matching;
-  mediaListeners = new Map();
-  vi.stubGlobal('matchMedia', (query: string) => ({
-    get matches() {
-      return matchingMedia.includes(query);
-    },
-    media: query,
-    addEventListener: (_type: string, listener: () => void) => mediaListeners.set(query, listener),
-    removeEventListener: () => mediaListeners.delete(query),
-  }));
-}
-
-/** Tells the page that the given query started or stopped matching. */
-function mediaChanged(query: string): void {
-  mediaListeners.get(query)?.();
-}
+import { EXPERIENCE } from './content/experience';
+import { PROJECTS } from './content/projects';
+import { SERVICES } from './content/services';
+import { BACK_END, FRONT_END } from './content/tools';
+import { HALTS, PARTS, SECTIONS } from './shared/places';
 
 describe('App', () => {
   let fixture: ComponentFixture<App>;
-  let el: HTMLElement;
+  let page: HTMLElement;
 
-  async function create(): Promise<void> {
+  const all = (selector: string) => [...page.querySelectorAll<HTMLElement>(selector)];
+  const textOf = (element: Element) => element.textContent!.replace(/\s+/g, ' ').trim();
+
+  beforeEach(async () => {
     fixture = TestBed.createComponent(App);
     await fixture.whenStable();
-    el = fixture.nativeElement;
-  }
-
-  afterEach(() => {
-    vi.unstubAllGlobals();
-    vi.restoreAllMocks();
-    removeFakeFonts();
-    document.documentElement.classList.remove('snap-strict');
+    page = fixture.nativeElement;
   });
 
-  it('lays the page out as hero, about, services, work, experience, stack, contact', async () => {
-    await create();
+  it('goes from the first screen to the contact details in six sections', () => {
+    expect(all('main section').map(({ id }) => id)).toEqual([...SECTIONS]);
+  });
 
-    const sections = [...el.querySelectorAll('main section')].map((section) => section.id);
-
-    expect(sections).toEqual([
-      'top',
-      'about',
-      'services',
-      'work',
-      'experience',
-      'stack',
-      'contact',
+  it('has one main heading, and one for each section after the first screen', () => {
+    expect(all('h1').map(textOf)).toEqual(['Christian Canlas, Full-stack .NET developer']);
+    expect(all('main h2').map(textOf)).toEqual([
+      'What I do',
+      'Tools',
+      'Experience',
+      'Projects',
+      'Stop here to get in touch',
     ]);
   });
 
-  it('frames the sections with the navigation above and the footer below', async () => {
-    await create();
-
-    expect(el.querySelector('header nav')).not.toBeNull();
-    expect(el.querySelector('main ~ app-footer footer')).not.toBeNull();
+  it('shows all services, tools, jobs and projects', () => {
+    expect(all('.beats h3').map(textOf)).toEqual(SERVICES.map(({ title }) => title));
+    expect(all('.seats li').map(textOf)).toEqual([...BACK_END, ...FRONT_END]);
+    expect(all('.job h3').map(textOf)).toEqual(EXPERIENCE.map(({ title }) => title));
+    expect(all('.project h3').map(textOf)).toEqual(PROJECTS.map(({ title }) => title));
   });
 
-  it('carries the shapes of the drawn icons, for every section to use', async () => {
-    await create();
+  it('has a target for every link that stays on the page', () => {
+    const links = all('a[href^="#"]').map((link) => link.getAttribute('href')!.slice(1));
 
-    expect(el.querySelector('symbol#i-arrow')).not.toBeNull();
+    expect(links.length).toBeGreaterThan(0);
+    expect(links.filter((id) => !document.getElementById(id))).toEqual([]);
   });
 
-  it('shows a message when one is raised, and announces it politely', async () => {
-    await create();
-    const toast = el.querySelector<HTMLElement>('.toast')!;
-
-    TestBed.inject(Toast).show('Email address copied');
-    await fixture.whenStable();
-
-    expect(toast.classList.contains('show')).toBe(true);
-    expect(toast.textContent?.trim()).toBe('Email address copied');
-    expect(toast.getAttribute('aria-live')).toBe('polite');
-  });
-
-  it('keeps the message off screen until one is raised', async () => {
-    await create();
-
-    expect(el.querySelector('.toast')?.classList.contains('show')).toBe(false);
-  });
-
-  describe('scrolling', () => {
-    const snapping = () => document.documentElement.classList.contains('snap-strict');
-    /** Ids of the sections that were stretched to be scrolled through. */
-    const stretched = () => [...el.querySelectorAll('section.snap-tall')].map((s) => s.id);
-
-    /** Gives the window a height, and every section the same height. */
-    function lay(out: { screen: number; sections: number }) {
-      vi.stubGlobal('innerHeight', out.screen);
-      return vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(out.sections);
+  it('says in plain English what each Filipino phrase means', () => {
+    for (const phrase of all('.lead b[lang="fil"]')) {
+      expect(textOf(phrase.parentElement!)).toMatch(/^\S+( \S+)? means “/);
     }
+  });
 
-    it('glides from section to section on a desktop with a mouse or trackpad', async () => {
-      stubMatchMedia(DESKTOP);
+  it('shows the same on the plain page as in the ride, one part for each finished picture', () => {
+    expect(PARTS.map((selector) => all(selector).length)).toEqual(
+      HALTS.map(({ length }) => length),
+    );
+  });
 
-      await create();
+  it('stays a plain page with a picture of the jeepney where the ride cannot run', async () => {
+    await vi.waitFor(() => expect(all('.picture')).toHaveLength(1));
 
-      expect(snapping()).toBe(true);
-    });
+    expect(document.documentElement.classList.contains('flat')).toBe(true);
+  });
 
-    it('scrolls freely on touch screens and small windows', async () => {
-      stubMatchMedia();
-      lay({ screen: 800, sections: 850 });
+  it('opens the short version from the menu and from the first screen', async () => {
+    const sheet = page.querySelector('dialog')!;
 
-      await create();
+    for (const place of ['.menu', '#top']) {
+      const button = all(`${place} button`).find((one) => textOf(one) === 'Short version')!;
+      expect(sheet.open).toBe(false);
 
-      expect(snapping()).toBe(false);
-      expect(stretched()).toEqual([]);
-    });
+      button.click();
 
-    it('leaves sections that fit the screen as they are', async () => {
-      stubMatchMedia(DESKTOP);
-      lay({ screen: 800, sections: 800 });
-
-      await create();
-
-      expect(stretched()).toEqual([]);
-    });
-
-    it('keeps gliding when a section is slightly too tall, and stretches it to be scrolled through', async () => {
-      stubMatchMedia(DESKTOP);
-      // Too tall to fit, too short to scroll inside comfortably.
-      lay({ screen: 800, sections: 850 });
-
-      await create();
-
-      expect(snapping()).toBe(true);
-      expect(stretched()).toEqual(['top', 'about', 'services', 'work', 'experience', 'stack']);
-    });
-
-    it('never stretches Contact, which shares the last screen with the footer', async () => {
-      stubMatchMedia(DESKTOP);
-      lay({ screen: 800, sections: 850 });
-
-      await create();
-
-      expect(stretched()).not.toContain('contact');
-    });
-
-    it('leaves a section that is clearly taller than the screen as it is', async () => {
-      stubMatchMedia(DESKTOP);
-      lay({ screen: 800, sections: 1400 });
-
-      await create();
-
-      expect(snapping()).toBe(true);
-      expect(stretched()).toEqual([]);
-    });
-
-    it('measures a stretched section by its own height the next time, not by the stretch', async () => {
-      stubMatchMedia(DESKTOP);
-      lay({ screen: 800, sections: 850 });
-      await create();
-
-      window.dispatchEvent(new Event('resize'));
-
-      expect(stretched()).toHaveLength(6);
-    });
-
-    it('lets go of the stretch once the window is resized so that the section fits', async () => {
-      stubMatchMedia(DESKTOP);
-      lay({ screen: 800, sections: 850 });
-      await create();
-
-      vi.stubGlobal('innerHeight', 900);
-      window.dispatchEvent(new Event('resize'));
-
-      expect(stretched()).toEqual([]);
-    });
-
-    it('measures again once the web fonts have loaded', async () => {
-      const fontsLoaded = useFakeFonts();
-      stubMatchMedia(DESKTOP);
-      const height = lay({ screen: 800, sections: 850 });
-      await create();
-
-      height.mockReturnValue(800);
-      await fontsLoaded();
-
-      expect(stretched()).toEqual([]);
-    });
-
-    it('stops gliding when the mouse is swapped for a touch screen', async () => {
-      stubMatchMedia(DESKTOP);
-      lay({ screen: 800, sections: 850 });
-      await create();
-
-      matchingMedia = [];
-      mediaChanged(DESKTOP);
-
-      expect(snapping()).toBe(false);
-      expect(stretched()).toEqual([]);
-    });
-
-    describe('with a mouse wheel', () => {
-      const SECTIONS = ['top', 'about', 'services', 'work', 'experience', 'stack', 'contact'];
-
-      /** Turns the wheel by a notch, and tells whether the page took that turn from the browser. */
-      function wheelTaken(): boolean {
-        const notch = new WheelEvent('wheel', { deltaY: 100, cancelable: true });
-        window.dispatchEvent(notch);
-        return notch.defaultPrevented;
-      }
-
-      beforeEach(() => {
-        // Seven sections, one below the other, each as tall as the 800px screen.
-        lay({ screen: 800, sections: 800 });
-        vi.spyOn(HTMLElement.prototype, 'offsetTop', 'get').mockImplementation(function (
-          this: HTMLElement,
-        ) {
-          return SECTIONS.indexOf(this.id) * 800;
-        });
-        vi.spyOn(document.documentElement, 'scrollHeight', 'get').mockReturnValue(7 * 800);
-        vi.stubGlobal('scrollTo', () => undefined);
-      });
-
-      it('answers a notch of the wheel itself on a desktop, to glide to the next section', async () => {
-        stubMatchMedia(DESKTOP);
-
-        await create();
-
-        expect(wheelTaken()).toBe(true);
-      });
-
-      it('leaves the wheel to the browser on touch screens and small windows', async () => {
-        stubMatchMedia();
-
-        await create();
-
-        expect(wheelTaken()).toBe(false);
-      });
-
-      it('hands the wheel back when the mouse is swapped for a touch screen', async () => {
-        stubMatchMedia(DESKTOP);
-        await create();
-
-        matchingMedia = [];
-        mediaChanged(DESKTOP);
-
-        expect(wheelTaken()).toBe(false);
-      });
-
-      it('hands the wheel back when the page is taken down', async () => {
-        stubMatchMedia(DESKTOP);
-        await create();
-
-        fixture.destroy();
-
-        expect(wheelTaken()).toBe(false);
-      });
-    });
+      expect(sheet.open).toBe(true);
+      sheet.close();
+    }
   });
 });

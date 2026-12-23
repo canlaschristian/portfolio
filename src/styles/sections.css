@@ -1,0 +1,140 @@
+/*
+ * What all sections have in common. Each one paints its own ground (`.back`), with a giant word on
+ * it. The jeepney is drawn over that, and the text (`.front`) stands above both.
+ *
+ * In the ride a section is several screens long (`--len`), while its ground and its text stay in
+ * place: scrolling through it is what moves the picture.
+ */
+main section {
+  position: relative;
+  display: grid;
+  height: var(--len);
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.back,
+.front {
+  grid-area: 1 / 1;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: clip;
+}
+
+.back {
+  z-index: 1;
+  pointer-events: none;
+}
+
+.front {
+  z-index: 3;
+  height: 100svh;
+  padding: 84px var(--pad) clamp(28px, 6.5vh, 64px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  /* The jeepney shows between the texts, and there the page can be scrolled and dragged. */
+  pointer-events: none;
+}
+
+.front > * {
+  pointer-events: auto;
+}
+
+/* It has faded out, so it cannot be pressed either. */
+html:not(.flat) .front.gone > * {
+  pointer-events: none;
+}
+
+/* It stays in place for the first part of the change to the next section, while it fades out. */
+html:not(.flat) section:not(#contact) > .front {
+  margin-bottom: -30vh;
+}
+
+/* The words of a section. */
+.copy {
+  display: grid;
+  gap: 14px;
+  width: min(27rem, 31vw);
+}
+
+.lead b {
+  font-weight: 700;
+}
+
+@media not ((min-aspect-ratio: 1/1) and (min-width: 800px)) {
+  .front {
+    padding: 66px 20px max(18px, env(safe-area-inset-bottom));
+  }
+
+  .copy {
+    gap: 10px;
+    width: auto;
+    max-width: 36rem;
+  }
+
+  /*
+   * On a touch screen a swipe that ends near a finished picture stops exactly on it. The marks are
+   * put in by `ride/swipe.ts`. Never "mandatory": that pulls slow fingers back.
+   */
+  .rest {
+    position: absolute;
+    left: 0;
+    top: calc((100% - 100vh) * var(--at));
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+  }
+
+  @media (hover: none) and (pointer: coarse) {
+    .ready:not(.flat) {
+      scroll-snap-type: y proximity;
+    }
+
+    .ready:not(.flat) .rest {
+      scroll-snap-align: start;
+    }
+
+    /* Jobs and projects: never past one of them in a single swipe. */
+    .ready:not(.flat) .rest.each {
+      scroll-snap-stop: always;
+    }
+  }
+}
+
+@media (max-height: 620px) {
+  .copy {
+    gap: 8px;
+  }
+}
+
+/* ---------- the plain page: the same sections, one below the other ---------- */
+
+.flat main section {
+  display: flex;
+  flex-direction: column;
+  height: auto;
+}
+
+/* `--cap`: how high the letters of the giant word are; see `fitGiantWords`. */
+.flat .back {
+  position: relative;
+  flex: none;
+  height: calc(64px + var(--cap, 17vw) * 1.12);
+}
+
+.flat .front {
+  position: relative;
+  flex: 1 0 auto;
+  height: auto;
+  opacity: 1 !important;
+}
+
+.flat .back + .front {
+  padding-top: 24px;
+}
+
+.flat .copy {
+  width: min(38rem, 100%);
+}

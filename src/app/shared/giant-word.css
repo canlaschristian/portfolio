@@ -1,0 +1,53 @@
+/*
+ * `fitGiantWords` gives every word a size of its own. This one is for a browser without JavaScript:
+ * even the longest word fits.
+ */
+:host {
+  position: absolute;
+  left: 50%;
+  top: 58px;
+  transform: translateX(-50%);
+  padding-top: 0.06em;
+  font: 900 21.25vw/0.86 var(--word-font);
+  white-space: nowrap;
+  color: var(--word);
+}
+
+/* The letters are content of the stylesheet, so they are neither selected nor searched. */
+:host::before {
+  content: attr(data-word);
+}
+
+i {
+  display: inline-block;
+  font-style: normal;
+  white-space: pre;
+  transform-origin: 50% 100%;
+}
+
+i::before {
+  content: attr(data-letter);
+}
+
+/* The horn, or the bell of the cord: a wave runs through the word. */
+:host(.wave) i {
+  animation: hop 0.44s calc(var(--n) * 60ms) cubic-bezier(0.3, 0.6, 0.4, 1) both;
+}
+
+:host(.wave.backwards) i {
+  animation-delay: calc((6 - var(--n)) * 60ms);
+}
+
+@keyframes hop {
+  30% {
+    transform: translateY(-3.6%) scaleY(1.015);
+  }
+
+  62% {
+    transform: translateY(0) scaleY(0.965);
+  }
+
+  100% {
+    transform: none;
+  }
+}

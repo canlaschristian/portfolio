@@ -1,0 +1,11 @@
+/* A printer gets the short version, on one page. */
+@media print {
+  html,
+  body {
+    background: none;
+  }
+
+  app-root > :not(app-short-version) {
+    display: none !important;
+  }
+}

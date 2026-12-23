@@ -1,0 +1,32 @@
+<section id="projects" tabindex="-1" aria-labelledby="projects-title">
+  <!-- In the ride this word is painted on the side of the jeepney. -->
+  <div class="back plain-only" aria-hidden="true">
+    <b appGiantWord="MALAPIT NA" heights=".3 .11"></b>
+  </div>
+
+  <div class="front">
+    <div class="copy">
+      <h2 id="projects-title">Projects</h2>
+      <p class="lead">
+        <b lang="fil">Malapit na</b> means “almost there”, or “coming soon”. These three are samples
+        of what I could build for you. Real projects will replace them.
+      </p>
+    </div>
+
+    <!-- The ride puts each card under the window with its picture. -->
+    <ul class="projects">
+      @for (project of projects; track project.title) {
+        <li class="card project on">
+          <div>
+            <h3>{{ project.title }}</h3>
+            <p>{{ project.summary }}</p>
+          </div>
+          <footer>
+            <span>{{ project.kind }}</span>
+            <span>{{ project.tools }}</span>
+          </footer>
+        </li>
+      }
+    </ul>
+  </div>
+</section>

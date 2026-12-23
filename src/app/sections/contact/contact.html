@@ -1,52 +1,22 @@
-<section class="sec" id="contact" appSection>
-  <div class="wrap">
-    <div class="cta" appReveal appSpotlight>
-      <span class="label" appDecode="06 — Contact"></span>
-      <h2>Have a project or a role in mind? <span class="go">Let's talk.</span></h2>
+<section id="contact" tabindex="-1" aria-labelledby="contact-title">
+  <div class="back" aria-hidden="true"><b appGiantWord="PARA PO" heights=".4 .185" hops></b></div>
 
-      <div class="cta-body">
-        <!-- The ways to get in touch. -->
-        <div>
-          <div class="cta-actions">
-            <a class="btn btn-accent btn-lg" [href]="'mailto:' + profile.email" appMagnet
-              >Email me <svg class="ic arr" aria-hidden="true"><use href="#i-arrow" /></svg
-            ></a>
-            <button class="btn btn-ghost btn-lg copy" type="button" (click)="copyEmail()">
-              <span class="sr-only">Copy email address:</span>
-              <span class="mono">{{ profile.email }}</span>
-              <svg class="ic" aria-hidden="true"><use href="#i-copy" /></svg>
-            </button>
-          </div>
+  <div class="front">
+    <div class="copy">
+      <h2 id="contact-title">Stop here to get in touch</h2>
+      <p class="lead">
+        <b lang="fil">Para po</b> means “stop here, please”. Hiring, or have a project? Tell me what
+        you need and when to start.
+      </p>
 
-          <div class="links cta-links">
-            <a [href]="profile.linkedin" target="_blank" rel="noopener"
-              >LinkedIn <svg class="ic" aria-hidden="true"><use href="#i-out" /></svg
-            ></a>
-            <a [href]="profile.github" target="_blank" rel="noopener"
-              >GitHub <svg class="ic" aria-hidden="true"><use href="#i-out" /></svg
-            ></a>
-            <a [appDownloadLink]="profile.cvUrl"
-              >Download CV <svg class="ic" aria-hidden="true"><use href="#i-down" /></svg
-            ></a>
-          </div>
-        </div>
+      <app-contact-links />
 
-        <!-- Three facts someone about to write would ask for. -->
-        <dl class="cta-facts">
-          <div>
-            <dt>Open to</dt>
-            <dd>Freelance and full-time work</dd>
-          </div>
-          <div>
-            <dt>Based in</dt>
-            <dd>{{ profile.location }} · GMT+8</dd>
-          </div>
-          <div>
-            <dt>Local time</dt>
-            <dd><app-local-time /></dd>
-          </div>
-        </dl>
-      </div>
+      <p class="small-print">
+        Metro Manila, GMT+8. Available for freelance and
+        <span class="nowrap">full-time</span> work.<span class="ride-only">
+          The mud flap says <span lang="fil">Katas ng</span> .NET: the fruit of .NET work.</span
+        >
+      </p>
     </div>
   </div>
 </section>

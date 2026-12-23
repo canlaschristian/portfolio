@@ -1,0 +1,118 @@
+section {
+  --len: 175vh;
+  --bg: var(--pink);
+  --fg: var(--ink);
+  --word: var(--red);
+}
+
+/* ---------- the giant word in two lines, beside the seats ---------- */
+
+/* `ride/people/seat-names.ts` finds the room for it: a size (`--s…`) and a stretch (`--k…`) for each line. */
+.word.two {
+  top: 92px;
+  left: var(--pad) !important;
+  transform: none !important;
+  padding: 0;
+  line-height: 0.8;
+  color: var(--red);
+}
+
+.word.two::before,
+.word.two::after {
+  display: block;
+  transform-origin: 0 0;
+}
+
+.word.two::before {
+  content: 'SAKAY';
+  font-size: calc(var(--s0) / var(--enlarged, 1));
+  transform: translateX(calc(var(--s0) * var(--k0) * -0.016)) scaleX(var(--k0));
+}
+
+.word.two::after {
+  content: 'NA';
+  margin-top: 14px;
+  font-size: calc(var(--s1) / var(--enlarged, 1));
+  transform: translateX(calc(var(--s1) * var(--k1) * -0.031)) scaleX(var(--k1));
+}
+
+/* ---------- the names beside the seats, each with a short line that points at its seat ---------- */
+
+.seats li {
+  position: absolute;
+  translate: 0 -50%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 800 clamp(1.15rem, min(3.9vh, 2.6vw), 2.2rem) / 1 var(--sign);
+  white-space: nowrap;
+}
+
+.seats li::before {
+  content: '';
+  flex: none;
+  width: clamp(14px, 2.2vw, 34px);
+  height: 2px;
+  background: currentColor;
+}
+
+.seats.kerb li {
+  flex-direction: row-reverse;
+}
+
+@media not ((min-aspect-ratio: 1/1) and (min-width: 800px)) {
+  section {
+    --len: 150vh;
+  }
+
+  .front {
+    justify-content: flex-start;
+  }
+
+  :host-context(html:not(.flat)) .front {
+    padding-top: calc(74px + var(--cap, 26vw) * 1.1);
+  }
+
+  /* No room for the giant word. */
+  @media (max-height: 639px) {
+    :host-context(html:not(.flat)) .front {
+      padding-top: 66px;
+    }
+
+    :host-context(html:not(.flat)) .word {
+      display: none;
+    }
+  }
+
+  .seats li {
+    gap: 5px;
+    /* The picture leaves room for letters of this size, and not for larger ones. */
+    font-size: calc(min(1.1rem, 17.6px) / var(--enlarged, 1));
+    line-height: 0.95;
+  }
+
+  .seats li::before {
+    width: 6px;
+  }
+}
+
+/* ---------- the plain page: two columns, if the letters are not too large for that ---------- */
+
+:host-context(.flat) .seats {
+  opacity: 1 !important;
+  columns: 2 calc(8.1rem * var(--enlarged, 1));
+  margin-top: 16px;
+  max-width: 30rem;
+}
+
+:host-context(.flat) .seats li {
+  position: static;
+  translate: none;
+  flex-direction: row;
+  padding: 5px 0;
+  font-size: 1.4rem;
+}
+
+:host-context(.flat) .seats li::before {
+  width: 12px;
+}

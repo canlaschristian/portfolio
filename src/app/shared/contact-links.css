@@ -1,0 +1,82 @@
+:host {
+  display: contents;
+}
+
+p {
+  flex-basis: 100%;
+}
+
+/* It has to be there before its text comes, or a screen reader may not notice the change. */
+p:empty {
+  position: absolute;
+}
+
+.address {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* In the short version they stay in view while the rest scrolls. */
+:host-context(dialog) .actions {
+  position: sticky;
+  bottom: 0;
+  margin: 0 calc(-1 * var(--inset)) calc(-1 * var(--inset));
+  padding: 12px var(--inset);
+  border-top: 1px solid rgb(20 19 26 / 0.16);
+  background: var(--paper);
+}
+
+@media (max-width: 480px) {
+  :host-context(dialog) .actions {
+    gap: 8px;
+    padding: 12px 16px;
+  }
+
+  :host-context(dialog) .btn {
+    flex: auto;
+    padding: 0 8px;
+  }
+}
+
+@media (max-width: 385px) {
+  :host-context(dialog) .btn {
+    padding: 0 6px;
+    font-size: 15px;
+  }
+}
+
+/* No room for that in a very low window; see `short-version.css`. */
+@media (max-height: 320px) {
+  :host-context(dialog) .actions {
+    position: static;
+  }
+}
+
+/* On paper: the addresses themselves, one to a line. */
+@media print {
+  :host-context(dialog) .actions {
+    position: static;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .btn {
+    display: block;
+    flex-basis: 100%;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    line-height: 1.4;
+  }
+
+  .btn::after {
+    content: ': ' attr(data-address);
+  }
+
+  .btn:not([data-address]),
+  p {
+    display: none;
+  }
+}

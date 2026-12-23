@@ -1,0 +1,25 @@
+<section id="tools" tabindex="-1" aria-labelledby="tools-title">
+  <div class="back" aria-hidden="true"><b appGiantWord="SAKAY NA" heights=".34 .12"></b></div>
+
+  <div class="front">
+    <div class="copy">
+      <h2 id="tools-title">Tools</h2>
+      <p class="lead">
+        <b lang="fil">Sakay na</b> means “hop on”, the call that fills the last seats. Sixteen
+        seats, sixteen tools, .NET first. The seat beside the driver is yours.
+      </p>
+    </div>
+
+    <!-- The ride puts each name beside its seat. -->
+    <ul class="seats kerb" aria-label="Back end, data and delivery">
+      @for (tool of backEnd; track tool) {
+        <li>{{ tool }}</li>
+      }
+    </ul>
+    <ul class="seats far" aria-label="Front end, testing and AI">
+      @for (tool of frontEnd; track tool) {
+        <li>{{ tool }}</li>
+      }
+    </ul>
+  </div>
+</section>

@@ -1,4 +1,10 @@
-# Portfolio design — work in progress
+# Portfolio design
+
+**The site is built from the jeepney ride, `mockup-jeepney.html`, described at the end of this file.** What comes before it is history: the earlier directions, and what was decided for them.
+
+---
+
+# First direction: light editorial page (`mockup.html`)
 
 Open `mockup.html` in a browser to see the current design. It's a single file and needs an internet connection for the skill logos and smooth-scroll library.
 
@@ -58,3 +64,23 @@ A fresh start. It doesn't follow the earlier choices above (light editorial styl
 - No photo, no contact form, no phone number.
 
 To confirm: the playful lines (`OpenToWork = true`, `BuildAsync(yourIdea)`), React shown alongside .NET and Angular, and "3+ years" (counted from Mar 2023).
+
+---
+
+# The one that is built: the jeepney ride (`mockup-jeepney.html`)
+
+Another fresh start, with an idea of its own: the page is a ride in a jeepney, drawn live in 3D, and scrolling drives it. The mockup is a single file and needs an internet connection for the fonts.
+
+- **Look:** one flat, bright colour for every section, and giant words that fill the screen like the lettering on a jeepney. Big Shoulders Display for words and headings, Sansita Swashed for the names painted on the jeepney, Geist for the text.
+- **First screen:** the jeepney drives in and parks in front of the name. Drag it to turn it, click it to sound the horn.
+- **What I do:** the roof lifts off. The fare goes from hand to hand to the driver, and the change comes back: app, API, database, and back again.
+- **Tools:** passengers fill the sixteen seats, one for each tool.
+- **Experience:** one road through five towns, one for each job, with the employer's name on the arch and the year on the ground. Every job adds a piece to the load on the roof.
+- **Projects:** three windows with a screen in each, behind rain covers that roll up. The projects are samples.
+- **Contact:** the last stop, at night. The brake lights glow when you point at "Email me".
+- **The cord:** it hangs from the menu, like the one in a real jeepney. Pull it, and the jeepney stops at the last stop.
+- **Filipino phrases** open the sections, each with its meaning in English.
+- **Without 3D, in a low window or on paper:** the same text as a plain page, or the short version on one sheet. With reduced motion: still pictures instead of a ride.
+- No photo, no contact form, no phone number.
+
+To confirm: "3+ years" (counted from Mar 2023), "up from junior after 18 months", "Welcome to" above the employers' names, and the two jokes painted on the jeepney ("FOR HIRE" and "Katas ng .NET").

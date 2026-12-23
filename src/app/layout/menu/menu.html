@@ -1,0 +1,19 @@
+<header class="menu" [attr.data-on]="section()">
+  <a href="#top">{{ name }}</a>
+
+  <nav aria-label="Sections">
+    @for (link of links; track link.id) {
+      <a
+        class="to-section"
+        [href]="'#' + link.id"
+        [attr.aria-current]="link.id === section() ? 'true' : null"
+      >
+        {{ link.label }}
+      </a>
+    }
+    <button type="button" (click)="shortVersion.emit()">Short version</button>
+    <a appCord href="#contact" [attr.aria-current]="section() === 'contact' ? 'true' : null">
+      Contact
+    </a>
+  </nav>
+</header>

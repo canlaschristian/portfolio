@@ -1,18 +1,19 @@
-import { DOCUMENT, InjectionToken, inject } from '@angular/core';
+/*
+ * The media queries that decide which shape the page takes.
+ * The stylesheets use the same ones, so change them there as well.
+ */
 
-function matches(query: string): boolean {
-  // `matchMedia` does not exist while the page is prerendered on the server.
-  return inject(DOCUMENT).defaultView?.matchMedia?.(query).matches ?? false;
+/** A landscape window with room beside the text. Anything else gets the layout for a tall screen. */
+export const WIDE = '(min-aspect-ratio: 1/1) and (min-width: 800px)';
+
+/** The visitor asked their system to minimise motion. */
+export const CALM = '(prefers-reduced-motion: reduce)';
+
+/**
+ * Too low for the ride: the plain page is used instead. Where a browser draws all letters larger,
+ * the texts need a higher window; see `fitGiantWords`, which finds out by how much.
+ */
+export function tooLow({ documentElement: { style } }: Document): string {
+  const enlarged = parseFloat(style.getPropertyValue('--enlarged')) || 1;
+  return `(max-height: ${Math.round(520 * enlarged) - 1}px)`;
 }
-
-/** True when the visitor asked their system to minimise motion. */
-export const REDUCED_MOTION = new InjectionToken<boolean>('REDUCED_MOTION', {
-  providedIn: 'root',
-  factory: () => matches('(prefers-reduced-motion: reduce)'),
-});
-
-/** True on devices with a mouse or trackpad, where hover effects make sense. */
-export const FINE_POINTER = new InjectionToken<boolean>('FINE_POINTER', {
-  providedIn: 'root',
-  factory: () => matches('(hover: hover) and (pointer: fine)'),
-});

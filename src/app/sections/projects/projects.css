@@ -1,0 +1,125 @@
+section {
+  --len: 220vh;
+  --bg: var(--sky);
+  --fg: var(--ink);
+  --word: var(--cobalt);
+}
+
+.front {
+  justify-content: flex-start;
+}
+
+/* The heading and its text in one row, on a strip that hides the roof of the jeepney. */
+.copy {
+  display: flex;
+  align-items: end;
+  gap: 10px 32px;
+  width: auto;
+  margin: -84px calc(var(--pad) * -1) 0;
+  padding: 84px var(--pad) 14px;
+  background: var(--sky);
+}
+
+h2 {
+  flex: none;
+}
+
+.lead {
+  max-width: 38rem;
+  padding-bottom: 2px;
+}
+
+/* ---------- the cards ---------- */
+
+.projects {
+  position: absolute;
+  inset: auto 0;
+}
+
+.project {
+  position: absolute;
+  top: 0;
+  transition:
+    opacity 0.28s,
+    transform 0.38s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.project:not(.on) {
+  opacity: 0;
+  transform: translateY(26px);
+}
+
+/* `--card`: the width of a card, which is that of its window; see `ride/projects/fit.ts`. */
+.project h3 {
+  font-size: clamp(1.3rem, calc(var(--card, 300px) * 0.1), 1.65rem);
+}
+
+.project > div {
+  padding: 14px 16px 12px;
+}
+
+.project footer {
+  padding-inline: 16px;
+}
+
+@media not ((min-aspect-ratio: 1/1) and (min-width: 800px)) {
+  section {
+    --len: 310vh;
+  }
+
+  .front {
+    justify-content: space-between;
+  }
+
+  .copy {
+    display: grid;
+    max-width: none;
+    margin: -66px -20px 0;
+    padding: 66px 20px 12px;
+  }
+
+  /* All in the same place, one at a time. */
+  .projects {
+    position: static;
+    display: grid;
+  }
+
+  .project {
+    position: static;
+    grid-area: 1 / 1;
+  }
+
+  .project h3 {
+    font-size: 1.6rem;
+  }
+}
+
+/* ---------- the plain page: every project with a card of its own ---------- */
+
+:host-context(.flat) .front {
+  justify-content: flex-start;
+}
+
+:host-context(.flat) .copy {
+  width: auto;
+  margin-top: 0;
+  padding-top: 0;
+}
+
+:host-context(.flat) .projects {
+  position: static;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  align-items: stretch;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+:host-context(.flat) .project {
+  position: static;
+  grid-area: auto;
+  width: auto !important;
+  align-content: space-between;
+  opacity: 1;
+  transform: none;
+}

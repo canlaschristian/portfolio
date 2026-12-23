@@ -41,11 +41,12 @@ jobs:
         run: npm test -- --watch=false
 
       # Pages serves the site from a sub-folder named after the repository (/portfolio), and the
-      # page has to be built knowing that.
+      # page has to be built knowing that. The second option is for the addresses of the fonts,
+      # which the build writes into the page itself.
       - name: Build
         env:
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
-        run: npm run build -- --base-href "$BASE_PATH/"
+        run: npm run build -- --base-href "$BASE_PATH/" --deploy-url "$BASE_PATH/"
 
       - uses: actions/upload-pages-artifact@v5
         with:

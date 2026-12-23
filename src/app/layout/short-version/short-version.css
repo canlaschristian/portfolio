@@ -1,0 +1,94 @@
+dialog {
+  /* The space between the edge of the sheet and what is on it. */
+  --inset: clamp(20px, 4vw, 40px);
+
+  width: min(46rem, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background: rgb(10 10 22 / 0.6);
+}
+
+article {
+  display: grid;
+  gap: 22px;
+  padding: var(--inset);
+}
+
+/* The name and the close button stay in view while the rest scrolls. */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin: calc(-1 * var(--inset)) calc(-1 * var(--inset)) 0;
+  padding: 14px var(--inset);
+  border-bottom: 1px solid rgb(20 19 26 / 0.16);
+  background: var(--paper);
+}
+
+h2 {
+  min-width: min-content;
+  font-size: clamp(1.5rem, calc(7.4vw / var(--enlarged, 1)), 2.6rem);
+}
+
+h3 {
+  margin-bottom: 8px;
+  font-size: 1.5rem;
+}
+
+dl {
+  display: grid;
+  gap: 14px;
+}
+
+dt {
+  font-weight: 700;
+}
+
+/* A very low window, or a page enlarged to 400 %: the bars would cover the text between them. */
+@media (max-height: 320px) {
+  header {
+    position: static;
+  }
+}
+
+@media print {
+  dialog {
+    display: block;
+    position: static;
+    width: auto;
+    max-height: none;
+    margin: 0;
+    background: none;
+  }
+
+  dialog::backdrop,
+  button {
+    display: none;
+  }
+
+  article {
+    gap: 14px;
+    padding: 0;
+  }
+
+  header {
+    position: static;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+}
