@@ -2,6 +2,7 @@ import { scrolledPast, scrolledThrough } from './layout';
 import { clamp, smoothstep } from './maths';
 import { wide } from './media';
 import { Page } from './page';
+import { howFarOpen } from './projects/timing';
 import { LATEST_STOP, STOPS, nearestStop } from './route';
 import type { Frame } from './types';
 
@@ -75,6 +76,10 @@ function markCurrent(page: Page, f: Frame): void {
   // A wide screen shows the three projects side by side.
   const project = f.d4 < 0.47 ? 0 : f.d4 < 0.73 ? 1 : 2;
   mark(page.shots, (i) => wide.matches || i === project);
+  // The link on a card reaches up over its window, but not over the rain cover in front of it.
+  page.shots.forEach((card, i) =>
+    card.classList.toggle('open', howFarOpen(i, f, wide.matches) > 0.5),
+  );
 }
 
 /** On the small road in the opening card a little jeepney drives along with the big one. */

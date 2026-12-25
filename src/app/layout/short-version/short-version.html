@@ -33,6 +33,21 @@
       </dl>
     </section>
 
+    <section>
+      <h3>Projects</h3>
+      <dl>
+        @for (project of projects; track project.title) {
+          <div>
+            <dt>{{ project.title }}</dt>
+            <dd>
+              {{ project.summary }} Built with {{ project.tools }}.
+              <a [href]="'https://' + project.site">{{ project.site }}</a>
+            </dd>
+          </div>
+        }
+      </dl>
+    </section>
+
     <app-contact-links />
   </article>
 </dialog>

@@ -1,6 +1,7 @@
 import { Component, ElementRef, viewChild } from '@angular/core';
 import { EXPERIENCE } from '../../content/experience';
 import { PROFILE } from '../../content/profile';
+import { PROJECTS } from '../../content/projects';
 import { BACK_END, FRONT_END } from '../../content/tools';
 import { ContactLinks } from '../../shared/contact-links';
 
@@ -20,6 +21,8 @@ export class ShortVersion {
   protected readonly tools = [...BACK_END, ...FRONT_END].join(', ');
   /** The latest job first. */
   protected readonly jobs = [...EXPERIENCE].reverse();
+  /** Only the real ones, which can be visited. */
+  protected readonly projects = PROJECTS.filter(({ site }) => site);
 
   /** Where the pointer went down. Somebody who selects text may let it go somewhere else. */
   protected pressed: EventTarget | null = null;

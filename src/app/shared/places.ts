@@ -14,6 +14,7 @@ export type SectionId = (typeof SECTIONS)[number];
 export type Place = readonly [section: number, through: number, change: number];
 
 const EXPERIENCE_SECTION = SECTIONS.indexOf('experience');
+const PROJECTS_SECTION = SECTIONS.indexOf('projects');
 
 /** The finished pictures of the ride: how far through each section they are. */
 export const HALTS: readonly (readonly number[])[] = [
@@ -43,11 +44,16 @@ export function firstHalt(section: number, wide: boolean): number {
   return section === EXPERIENCE_SECTION && wide ? 1 : 0;
 }
 
-/** Where a link leads: always to a finished picture. `id`: a section, or a job such as `job-2`. */
+/**
+ * Where a link leads: always to a finished picture. `id`: a section, or a card in one of them, such
+ * as `job-2` or `project-1`.
+ */
 export function placeOf(id: string, wide: boolean): Place {
-  const job = /^job-([1-5])$/.exec(id);
-  if (job) {
-    return [EXPERIENCE_SECTION, HALTS[EXPERIENCE_SECTION][Number(job[1])], 0];
+  const card = /^(job|project)-([1-9])$/.exec(id);
+  if (card) {
+    const cards = card[1] === 'job' ? EXPERIENCE_SECTION : PROJECTS_SECTION;
+    const halt = HALTS[cards][Number(card[2])];
+    return halt === undefined ? [0, 0, 0] : [cards, halt, 0];
   }
   const section = Math.max(
     0,

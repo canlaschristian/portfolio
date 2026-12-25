@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { useMedia } from '../../testing/fake-media';
 import { App } from '../app';
 import { WIDE } from '../shared/media';
-import { layout, positionOf, through } from './layout';
+import { layout, positionOf, scrolledPast, through } from './layout';
 import { Page, findPage } from './page';
 import { STOPS } from './route';
 import { showText } from './text';
@@ -17,7 +17,7 @@ describe('showText', () => {
     layout.scroll = positionOf(section, held, change);
     const [d1, d3, d4] = [through(1), through(3), through(4)];
     const travelled = STOPS[0].at + d3 * (STOPS[4].at - STOPS[0].at);
-    showText(page, { d1, d3, d4, travelled } as Frame);
+    showText(page, { d1, d3, d4, x3: scrolledPast(3), travelled } as Frame);
   }
 
   const on = (elements: readonly HTMLElement[]) =>
@@ -86,6 +86,20 @@ describe('showText', () => {
     useMedia();
     show(4, 0.58);
     expect(on(page.shots)).toEqual([1]);
+  });
+
+  it('lets a card lead on from its window as well, once the rain cover there is up', () => {
+    const open = () => page.shots.map((card) => card.classList.contains('open'));
+
+    for (const media of [WIDE, '']) {
+      useMedia(...(media ? [media] : []));
+      show(4, 0.05);
+      expect(open()).toEqual([false, false, false]);
+      show(4, 0.32);
+      expect(open()).toEqual([true, false, false]);
+      show(4, 0.92);
+      expect(open()).toEqual([true, true, true]);
+    }
   });
 
   it('shows the names of the tools only while their owners sit still', () => {

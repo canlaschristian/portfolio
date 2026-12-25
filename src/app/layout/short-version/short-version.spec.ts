@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { EXPERIENCE } from '../../content/experience';
+import { PROJECTS } from '../../content/projects';
 import { ShortVersion } from './short-version';
 
 describe('ShortVersion', () => {
@@ -13,11 +14,38 @@ describe('ShortVersion', () => {
     fixture.componentInstance.open();
   });
 
-  it('lists the latest job first', () => {
-    const jobs = [...sheet.querySelectorAll('dt')].map((job) => job.textContent);
+  /** The names in the list under a heading. */
+  const listed = (heading: string) => {
+    const section = [...sheet.querySelectorAll('section')].find(
+      (one) => one.querySelector('h3')?.textContent === heading,
+    );
+    return [...(section?.querySelectorAll('dt') ?? [])].map((name) => name.textContent);
+  };
 
-    expect(jobs).toEqual(
+  it('lists the latest job first', () => {
+    expect(listed('Experience')).toEqual(
       [...EXPERIENCE].reverse().map(({ title, employer }) => `${title}, ${employer}`),
+    );
+  });
+
+  it('lists the real projects with their addresses, and none of the samples', () => {
+    const real = PROJECTS.filter(({ site }) => site);
+
+    expect(listed('Projects')).toEqual(real.map(({ title }) => title));
+    expect([...sheet.querySelectorAll('dl a')].map((link) => link.textContent)).toEqual(
+      real.map(({ site }) => site),
+    );
+  });
+
+  it('says of a real project what it is, what it is made with and where it is', () => {
+    const descriptions = [...sheet.querySelectorAll('dd:has(a)')].map(({ textContent }) =>
+      textContent.replace(/[ \n]+/g, ' ').trim(),
+    );
+
+    expect(descriptions).toEqual(
+      PROJECTS.filter(({ site }) => site).map(
+        ({ summary, tools, site }) => `${summary} Built with ${tools}. ${site}`,
+      ),
     );
   });
 

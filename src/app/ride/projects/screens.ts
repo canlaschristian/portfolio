@@ -2,22 +2,22 @@ import type { Painter } from '../painting';
 import { PALETTE } from '../palette';
 
 /*
- * The pictures on the three screens: samples of what could stand here, without names or numbers.
- * Swap them for pictures of real projects once there are some.
+ * What is on the three screens. A real project has a picture of it in `public/`, 920 by 552 pixels.
+ * The samples are painted here, without names or numbers.
  */
 
 /** The size of a screen, and the height of its middle, in metres. */
 export const SCREEN = { width: 0.82, height: 0.5, y: 1.6225 } as const;
 
-/** One for each project, in the order of `content/projects.ts`. */
-export const SCREENS: readonly Painter[] = [
-  behindGlass(paintDashboard),
-  behindGlass(paintBookings),
-  behindGlass(paintPhones),
+/** The name of a picture, or a painter, for each project in the order of `content/projects.ts`. */
+export const SCREENS: readonly (string | Painter)[] = [
+  'longhall.webp',
+  paintDashboard,
+  paintPhones,
 ];
 
 /** A dark frame with soft corners, so that it reads as a screen and not as a sheet of paper. */
-function behindGlass(paint: Painter): Painter {
+export function behindGlass(paint: Painter): Painter {
   return (g, width, height) => {
     const rim = width * 0.013;
     const innerWidth = width - rim * 2;
@@ -97,38 +97,6 @@ function paintDashboard(g: CanvasRenderingContext2D, width: number, height: numb
     dot(colour, 0.765, 0.4 + i * 0.09, 0.018);
     box('#c4cddd', 0.79, 0.388 + i * 0.09, 0.1 + ((i * 5) % 4) * 0.018, 0.024);
   });
-}
-
-/** Bookings: a calendar of four weeks, with one or two of them on some of the days. */
-function paintBookings(g: CanvasRenderingContext2D, width: number, height: number): void {
-  const { box } = brushes(g, width, height);
-  const { teal, cream, yellow, coral, cobalt, mango, green, pink } = PALETTE;
-  const colours = [coral, cobalt, mango, green, pink];
-  box('#fffaf0', 0, 0, 1, 1);
-
-  box(teal, 0, 0, 1, 0.15);
-  box(cream, 0.05, 0.055, 0.24, 0.045);
-  box(yellow, 0.78, 0.04, 0.17, 0.075);
-
-  for (let week = 0; week < 4; week++) {
-    for (let day = 0; day < 7; day++) {
-      const x = 0.05 + day * 0.1305;
-      const y = 0.2 + week * 0.19;
-      box('#ffffff', x, y, 0.118, 0.17);
-      g.strokeStyle = '#e4dcc6';
-      g.lineWidth = 2;
-      g.strokeRect(width * x, height * y, width * 0.118, height * 0.17);
-
-      /** Looks like chance, but every visitor sees the same calendar. */
-      const mix = ((week * 7 + day) * 5) % 9;
-      if (mix < 5) {
-        box(colours[mix], x + 0.01, y + 0.06, 0.098, 0.038);
-      }
-      if (mix < 5 && mix % 2) {
-        box(colours[(mix + 2) % 5], x + 0.01, y + 0.108, 0.07, 0.038);
-      }
-    }
-  }
 }
 
 /** Field service: one phone with a list of jobs, and one with the way to the next of them. */

@@ -75,6 +75,7 @@ export async function startRide(
     engine.appear();
   }
   engine.start();
+  void scenery.photos.then(() => engine.wake()); // They may come late, when nothing moves any more.
   followPage(page, engine, journey, signal);
   surviveMemoryLoss(page, stage, () => !short.matches && engine.draw(), signal);
 
