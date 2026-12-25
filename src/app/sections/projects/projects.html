@@ -8,21 +8,37 @@
     <div class="copy">
       <h2 id="projects-title">Projects</h2>
       <p class="lead">
-        <b lang="fil">Malapit na</b> means “almost there”, or “coming soon”. These three are samples
-        of what I could build for you. Real projects will replace them.
+        <b lang="fil">Malapit na</b> means “coming soon”. Longhall is already open. The other two
+        are samples of what I could build for you.
       </p>
     </div>
 
     <!-- The ride puts each card under the window with its picture. -->
     <ul class="projects">
       @for (project of projects; track project.title) {
-        <li class="card project on">
+        <li class="card project on" [id]="'project-' + ($index + 1)">
           <div>
-            <h3>{{ project.title }}</h3>
+            <div class="name">
+              <h3>{{ project.title }}</h3>
+              @if (project.site; as site) {
+                <a class="visit" [href]="'https://' + site">
+                  <span class="btn primary"
+                    >Open <span class="site">{{ site }}</span></span
+                  >
+                </a>
+              }
+            </div>
             <p>{{ project.summary }}</p>
+            @if (project.credit; as credit) {
+              <p class="credit">
+                <a [href]="credit.url">{{ credit.text }}</a>
+              </p>
+            }
           </div>
           <footer>
-            <span>{{ project.kind }}</span>
+            @if (project.kind) {
+              <span>{{ project.kind }}</span>
+            }
             <span>{{ project.tools }}</span>
           </footer>
         </li>

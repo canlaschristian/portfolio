@@ -1,10 +1,10 @@
 import { BAYS, cameras, closeUp } from '../cameras';
 import { layout } from '../layout';
-import { clamp } from '../maths';
 import { wide } from '../media';
 import { Page, copyHeight, paddingBelow } from '../page';
 import type { Shot } from '../types';
-import { chooseCut } from './cuts';
+import { LARGE_ENOUGH, LOWEST_CUT, chooseCut } from './cuts';
+import { largestFit } from './largest-fit';
 import { SCREEN } from './screens';
 
 /*
@@ -16,6 +16,9 @@ import { SCREEN } from './screens';
 
 /** Wide screens: the cards begin at this height of the jeepney, in metres. */
 const CARDS_TOP = 1.3;
+
+/** The upper edge of the screens, in metres. */
+const SCREENS_TOP = SCREEN.y + SCREEN.height / 2;
 
 /** Wide screens: from the left edge of the first screen to the middle of the second, in metres. */
 const FIRST_TO_MIDDLE = 1.275;
@@ -35,28 +38,24 @@ export function fitProjects(page: Page): void {
 function fitWide(page: Page): void {
   const { width, height } = layout;
   const shot = cameras.wide[4];
-  /** Where the picture begins: 6 pixels below the heading. */
-  const head = copyHeight(page, 4) + 6;
   /** The largest scale: the three windows may fill 82% of the width. */
   const most = (width * 0.82) / shot.w;
+  /** Where the picture begins: 6 pixels below the heading. */
+  const belowHeading = () => copyHeight(page, 4) + 6;
 
-  /**
-   * The cards are as wide as the windows, and in a narrower card the text may need another line. So
-   * the size of the picture changes the height of the cards, and that changes the room for the
-   * picture. Trying them on three times settles it.
-   */
-  const scaleFor = (top: number): number => {
-    let scale = most;
-    let fitting = most;
-    for (let n = 0; n < 3; n++) {
-      placeCards(page, shot, scale);
+  // No card is tried on with less than 200 pixels to the metre: it would only get higher.
+  const scaleFor = (cut: number) =>
+    largestFit(most, 200, (one) => {
+      placeCards(page, shot, one);
       // 22 pixels stay free below the cards.
-      fitting = (height - head - tallestCard(page) - 22) / (top - CARDS_TOP);
-      // No card is tried on with less than 200 pixels to the metre: it would only get higher.
-      scale = clamp(fitting, 200, most);
-    }
-    return Math.min(scale, fitting);
-  };
+      return (height - belowHeading() - tallestCard(page) - 22) / (cut - CARDS_TOP);
+    });
+
+  // In a low window the heading gives way, as in Experience: the menu still underlines its name.
+  const { classList } = page.copies[4];
+  classList.remove('tight');
+  classList.toggle('tight', scaleFor(LOWEST_CUT) < LARGE_ENOUGH * most);
+  const head = belowHeading();
   const { top, scale } = chooseCut(scaleFor);
 
   // The camera looks at the middle window. The first card begins where the heading does.
@@ -77,6 +76,7 @@ function placeCards(page: Page, shot: Shot, scale: number): void {
     card.style.width = cardWidth;
     // The size of the title follows from this one, in `sections/projects/projects.css`.
     card.style.setProperty('--card', cardWidth);
+    letReach(card, (SCREENS_TOP - CARDS_TOP) * scale);
   });
 }
 
@@ -102,6 +102,16 @@ function fitTall(page: Page): void {
   closeUp.cy = (head + (top - shot.y) * scale) / height;
   // The camera stands back until so many metres fit into the part of the screen that is `bh` high.
   shot.h = (shot.bh * height) / scale;
+
+  const screenTop = head + (top - SCREENS_TOP) * scale;
+  for (const card of page.shots) {
+    letReach(card, height - paddingBelow(page, 4) - card.offsetHeight - screenTop);
+  }
+}
+
+/** The link on a card reaches so many pixels further up, over the picture in the window. */
+function letReach(card: HTMLElement, pixels: number): void {
+  card.style.setProperty('--reach', `${pixels}px`);
 }
 
 function tallestCard({ shots }: Page): number {

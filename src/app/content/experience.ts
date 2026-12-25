@@ -22,7 +22,7 @@ export interface Job {
  * scroll to for each. When a new job comes, the easy way is to let the oldest one go, or to join two
  * of them, and then to change the words on the load, which are in the same order
  * (`ride/cargo/words.ts`). A sixth stop is a change to the ride itself: `ride/route.ts`,
- * `ride/cargo/pieces.ts`, and `HALTS` and `placeOf` in `shared/places.ts`.
+ * `ride/cargo/pieces.ts`, and `HALTS` in `shared/places.ts`.
  */
 export const EXPERIENCE: readonly Job[] = [
   {

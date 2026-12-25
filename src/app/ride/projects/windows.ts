@@ -6,8 +6,9 @@ import type { Page } from '../page';
 import { paintedTexture } from '../painting';
 import type { Frame, Jeepney, Stage } from '../types';
 import { fitProjects } from './fit';
+import { showPhoto } from './photo';
 import { rainCovers } from './rain-covers';
-import { SCREEN, SCREENS } from './screens';
+import { SCREEN, SCREENS, behindGlass } from './screens';
 import { COVERS_DOWN } from './timing';
 
 /*
@@ -19,12 +20,20 @@ export interface ProjectWindows {
   update(f: Frame): void;
   /** Fits the picture to the text. For when the page has been measured. */
   lay(): void;
+  /** Resolves when there is nothing more to come from the network. */
+  readonly photos: Promise<unknown>;
 }
 
 export function projectWindows(stage: Stage, jeepney: Jeepney, page: Page): ProjectWindows {
   const covers = rainCovers(stage, jeepney);
-  const screens = SCREENS.map((paint, i) => {
+  const photos: Promise<void>[] = [];
+  const screens = SCREENS.map((content, i) => {
+    const isPhoto = typeof content === 'string';
+    const paint = behindGlass(isPhoto ? () => undefined : content);
     const picture = paintedTexture(SCREEN.width, SCREEN.height, paint, 1150);
+    if (isPhoto) {
+      photos.push(showPhoto(picture, content));
+    }
     const screen = new Mesh(
       new PlaneGeometry(SCREEN.width, SCREEN.height),
       // A screen shines by itself, so the light of the scene does not change its colours.
@@ -46,6 +55,7 @@ export function projectWindows(stage: Stage, jeepney: Jeepney, page: Page): Proj
     lay() {
       fitProjects(page);
     },
+    photos: Promise.all(photos),
   };
 }
 

@@ -5,6 +5,7 @@ import { Journey, RunningRide } from './journey';
 import { HALTS } from './places';
 
 const JOBS = 3;
+const PROJECTS = 4;
 
 /** How far from the top of the screen a part ends up when the page brings it to the middle. */
 const MIDDLE = (SCREEN - 100) / 2;
@@ -232,6 +233,70 @@ describe('Journey', () => {
       journey.bring();
 
       expect(ride.bring).toHaveBeenLastCalledWith([JOBS, 0.4, 0], false);
+    });
+
+    it('comes to rest again if the browser has scrolled on a little to show a whole button', async () => {
+      await startRide();
+      ride.bring.mockReset();
+
+      scroll(SECTION - SCREEN + 16);
+      page.querySelector<HTMLElement>('#top .front a')!.focus();
+
+      expect(ride.bring).toHaveBeenLastCalledWith([0, 0, 0], false);
+    });
+
+    describe('when the Tab key comes to the link of a project', () => {
+      const project = () => page.querySelector<HTMLElement>('.project:has(a)')!;
+      const place = () => [PROJECTS, HALTS[PROJECTS][1], 0];
+
+      it('brings that project from any other section', async () => {
+        await startRide();
+        ride.bring.mockReset();
+
+        project().querySelector('a')!.focus();
+
+        expect(ride.bring).toHaveBeenLastCalledWith(place(), false);
+      });
+
+      it('brings it although the browser has already scrolled to its section', async () => {
+        await startRide();
+        ride.bring.mockReset();
+
+        project().classList.add('open'); // The covers are up until Projects comes into view.
+        scroll(PROJECTS * SECTION);
+        project().querySelector('a')!.focus();
+
+        expect(ride.bring).toHaveBeenLastCalledWith(place(), false);
+      });
+
+      it('brings it back when another one is on show, as on a phone', async () => {
+        await startRide(PROJECTS * SECTION);
+        ride.bring.mockReset();
+
+        project().classList.remove('on');
+        project().querySelector('a')!.focus();
+
+        expect(ride.bring).toHaveBeenLastCalledWith(place(), false);
+      });
+
+      it('opens its window if the rain cover there is still down', async () => {
+        await startRide(PROJECTS * SECTION);
+        ride.bring.mockReset();
+
+        project().querySelector('a')!.focus();
+
+        expect(ride.bring).toHaveBeenLastCalledWith(place(), false);
+      });
+
+      it('stays where it is when that project is on show', async () => {
+        await startRide(PROJECTS * SECTION);
+        ride.bring.mockReset();
+
+        project().classList.add('open');
+        project().querySelector('a')!.focus();
+
+        expect(ride.bring).not.toHaveBeenCalled();
+      });
     });
 
     it('passes a pull on the cord on to the jeepney, but not from the plain page', async () => {

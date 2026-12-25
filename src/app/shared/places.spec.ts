@@ -1,11 +1,13 @@
 import { HALTS, SECTIONS, firstHalt, nearestHalt, outOfChange, placeIn, placeOf } from './places';
 
 const JOBS = SECTIONS.indexOf('experience');
+const PROJECTS = SECTIONS.indexOf('projects');
 
 describe('places', () => {
   describe('where a link leads', () => {
     it('is always a finished picture', () => {
-      const ids = [...SECTIONS, 'job-1', 'job-2', 'job-3', 'job-4', 'job-5'];
+      const jobs = ['job-1', 'job-2', 'job-3', 'job-4', 'job-5'];
+      const ids = [...SECTIONS, ...jobs, 'project-1', 'project-2', 'project-3'];
 
       for (const id of ids) {
         const [section, through, change] = placeOf(id, true);
@@ -23,9 +25,15 @@ describe('places', () => {
       expect(placeOf('job-5', true)).toEqual([JOBS, HALTS[JOBS][5], 0]);
     });
 
+    it('is the project with that number', () => {
+      expect(placeOf('project-1', true)).toEqual([PROJECTS, HALTS[PROJECTS][1], 0]);
+      expect(placeOf('project-3', false)).toEqual([PROJECTS, HALTS[PROJECTS][3], 0]);
+    });
+
     it('is the first screen if there is no such place', () => {
       expect(placeOf('about', true)).toEqual([0, 0, 0]);
       expect(placeOf('job-6', true)).toEqual([0, 0, 0]);
+      expect(placeOf('project-4', true)).toEqual([0, 0, 0]);
     });
 
     it('is the first job at once where the opening line stands beside it', () => {

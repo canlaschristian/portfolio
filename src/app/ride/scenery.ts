@@ -24,6 +24,8 @@ export interface Scenery {
    * the ground, and the labels of the fare. For when the camera is in its place.
    */
   updatePage(f: Frame): void;
+  /** Resolves when the pictures that come from the network are in their places. */
+  readonly photos: Promise<unknown>;
 }
 
 /**
@@ -68,5 +70,7 @@ export async function buildScenery(stage: Stage, page: Page): Promise<Scenery> {
       route.paint(f.d3);
       coin.label(f, stage.camera);
     },
+
+    photos: windows.photos,
   };
 }

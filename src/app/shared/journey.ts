@@ -123,7 +123,7 @@ export class Journey {
 
   /**
    * Somebody moves through the page with the Tab key. In the ride the whole section comes to rest,
-   * so that the button in focus is never one that has faded out.
+   * so that what is in focus has never faded out. A project also gets its window opened.
    */
   followFocus(event: FocusEvent): void {
     const target = event.target as HTMLElement;
@@ -134,9 +134,16 @@ export class Journey {
     if (target.tabIndex < 0) {
       return; // The Tab key does not come here: a link has, and it has chosen the place itself.
     }
+    // The browser may already have scrolled here by itself, or a little too far to show a whole
+    // button. The ride hears of that later, so `place` still says what was on show before.
+    const [shown, , change] = this.place;
     const { top, bottom } = section.getBoundingClientRect();
-    if (top > 1 || bottom < this.view.innerHeight - 1) {
-      this.choose(placeOf(section.id, this.isWide()));
+    const fillsScreen = top <= 1 && bottom >= this.view.innerHeight - 1;
+    const isAtRest = SECTIONS[shown] === section.id && !change && fillsScreen;
+    const project = target.closest('.project');
+    const isShown = !project || project.matches('.on.open');
+    if (!isAtRest || !isShown) {
+      this.choose(placeOf((project ?? section).id, this.isWide()));
       this.bring();
     }
   }

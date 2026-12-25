@@ -29,6 +29,21 @@ h2 {
   padding-bottom: 2px;
 }
 
+/* A low window has no room for the heading; see `ride/projects/fit.ts`. */
+@media (min-aspect-ratio: 1/1) and (min-width: 800px) {
+  :host-context(html:not(.flat)) .copy.tight {
+    padding-bottom: 0;
+  }
+
+  :host-context(html:not(.flat)) .copy.tight > * {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
 /* ---------- the cards ---------- */
 
 .projects {
@@ -47,6 +62,7 @@ h2 {
 .project:not(.on) {
   opacity: 0;
   transform: translateY(26px);
+  pointer-events: none;
 }
 
 /* `--card`: the width of a card, which is that of its window; see `ride/projects/fit.ts`. */
@@ -60,6 +76,85 @@ h2 {
 
 .project footer {
   padding-inline: 16px;
+}
+
+/* ---------- a real project ---------- */
+
+.project {
+  container-type: inline-size;
+}
+
+/* The button is in the corner beside the name, and takes no more height than the name alone. */
+.name {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.visit {
+  margin: -7px -8px -7px 0;
+  text-decoration: none;
+}
+
+.visit .btn {
+  display: block;
+  min-height: 40px;
+  padding: 10px 14px;
+  font-size: 1rem;
+}
+
+/* The whole card leads there, and so does the window above it (`--reach`) once its cover is up. */
+.visit::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.project.open .visit::after {
+  top: calc(var(--reach) * -1);
+}
+
+.visit:hover .btn {
+  transform: translateY(-2px);
+}
+
+/* Beside the name there is only room for "Open". Screen readers still say what. */
+@container (max-width: 18rem) {
+  .site {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+.credit {
+  margin-block: -7px -3px;
+  font-size: 0.8125rem;
+}
+
+/* On top of the link that covers the card, and high enough for a finger. */
+.credit a {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  margin-inline: -4px;
+  padding: 3px 4px;
+  outline-offset: 0;
+}
+
+@media (max-height: 620px) {
+  .project > div {
+    gap: 6px;
+    padding-block: 12px 8px;
+  }
+
+  .project footer {
+    padding-block: 6px;
+  }
 }
 
 @media not ((min-aspect-ratio: 1/1) and (min-width: 800px)) {
@@ -82,10 +177,11 @@ h2 {
   .projects {
     position: static;
     display: grid;
+    align-items: end;
   }
 
   .project {
-    position: static;
+    position: relative;
     grid-area: 1 / 1;
   }
 
@@ -116,10 +212,12 @@ h2 {
 }
 
 :host-context(.flat) .project {
-  position: static;
+  position: relative;
   grid-area: auto;
   width: auto !important;
+  --reach: 0px !important;
   align-content: space-between;
   opacity: 1;
   transform: none;
+  pointer-events: auto;
 }
