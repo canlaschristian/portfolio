@@ -1,0 +1,36 @@
+/*
+ * These are not global styles, because those may arrive later than the first picture. The styles of
+ * a component are in the prerendered page itself, so nobody can scroll before they are there.
+ */
+
+/*
+ * The place of the scrollbar is kept free, also while there is none. So nothing moves sideways, and
+ * nothing gets another size: in Chrome this counts for the length of a `vw`.
+ */
+html {
+  scrollbar-gutter: stable;
+}
+
+/*
+ * The page stays where it is behind the loading screen. Not in a low window: that one shows the
+ * plain page.
+ */
+@media screen and (min-height: 520px) {
+  html.loading {
+    overflow: hidden;
+  }
+
+  /*
+   * The Tab key does not lead to anything that the loading screen covers. When the ride is ready the
+   * browser may paint it, so that nothing is left to do when the page opens: see `ride/take-over.ts`.
+   */
+  .loading:not(.ready) app-root > :not(main),
+  .loading:not(.ready) main > :not(app-loading-screen) {
+    visibility: hidden;
+  }
+
+  /* But a screen reader may already say whose page it is. */
+  .loading h1 {
+    visibility: visible;
+  }
+}

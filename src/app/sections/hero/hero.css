@@ -14,6 +14,13 @@ section {
   background: var(--mango);
 }
 
+/* The opening: name and text come up from behind the road. See `ride/opening.ts`. */
+:host-context(.opening) .word,
+:host-context(.opening) .copy {
+  translate: var(--aside, 0) var(--down);
+  will-change: translate;
+}
+
 h1 {
   font: 600 1.25rem/1.3 var(--text);
 }
@@ -94,11 +101,11 @@ h1 span {
 }
 
 .horn.held span,
-:host-context(.coming) .horn span {
+:host-context(.opening) .horn span {
   scale: 0 !important;
 }
 
-:host-context(.coming) .horn span {
+:host-context(.opening) .horn span {
   transition: none;
 }
 

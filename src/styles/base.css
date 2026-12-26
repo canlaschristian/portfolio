@@ -136,13 +136,12 @@ section:focus {
 }
 
 /*
- * The page behind the short version stays where it is. The place of its scrollbar is kept free, so
- * that nothing moves sideways, and takes the colour of the dark around the sheet.
+ * The page behind the short version stays where it is. The place of its scrollbar, which is kept
+ * free, takes the colour of the dark around the sheet.
  */
 @media screen {
   html:has(dialog[open]) {
     overflow: hidden;
-    scrollbar-gutter: stable;
     background: rgb(10 10 22);
   }
 }

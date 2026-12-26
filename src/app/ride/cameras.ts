@@ -33,6 +33,9 @@ export const cameras: Readonly<Record<'wide' | 'tall', readonly Shot[]>> = {
   ],
 };
 
+/** A point of the jeepney, in metres from its middle on the ground: along it, up, and to the kerb. */
+export type Point = readonly [x: number, y: number, z: number];
+
 /** The shots for the window as it is now. */
 export function shots(): readonly Shot[] {
   return cameras[wide.matches ? 'wide' : 'tall'];
@@ -138,13 +141,34 @@ export function cameraDistance(shot: Shot): number {
   );
 }
 
+/** From nearer to the ground than this, in degrees, the camera would look under the jeepney. */
+const LOWEST = 0.5;
+
+/** Where a point of the jeepney is on the screen in a shot, in pixels, while the pointer rests. */
+export function onScreen(
+  shot: Shot,
+  [px, py, pz]: Point,
+): { readonly x: number; readonly y: number } {
+  const yaw = rad(shot.yaw);
+  const pitch = rad(Math.max(LOWEST, shot.pitch));
+  const [x, y, z] = [px - shot.x, py - shot.y, pz - shot.z];
+  /** How far it is in front of the point that the camera looks at, towards the camera. */
+  const ahead = x * Math.cos(yaw) + z * Math.sin(yaw);
+  const depth = cameraDistance(shot) - ahead * Math.cos(pitch) - y * Math.sin(pitch);
+  const scale = layout.height / 2 / Math.tan(rad(shot.fov / 2)) / depth;
+  return {
+    x: shot.cx * layout.width + scale * (x * Math.sin(yaw) - z * Math.cos(yaw)),
+    y: shot.cy * layout.height - scale * (y * Math.cos(pitch) - ahead * Math.sin(pitch)),
+  };
+}
+
 /** Points the camera. `mx`, `my`: where the pointer is, from -1 to 1. */
 export function aimCamera(camera: PerspectiveCamera, f: Frame, mx: number, my: number): void {
   const { shot, watched, x1, x2, x3, x4 } = f;
   /** The pointer moves the camera a little, except where it would blur the reading. */
   const free = 1 - smoothstep(0.3, 1, Math.max(x1 * (1 - x2), x3 * (1 - x4)));
   const yaw = rad(shot.yaw + mx * 5 * free - f.turn * (1 - smoothstep(0, 0.3, f.x0)));
-  const pitch = rad(clamp(shot.pitch + my * 2.4 * free, 0.5, 90));
+  const pitch = rad(clamp(shot.pitch + my * 2.4 * free, LOWEST, 90));
   const distance = cameraDistance(shot);
 
   // At the end the jeepney pulls away, then the camera catches up as it brakes.

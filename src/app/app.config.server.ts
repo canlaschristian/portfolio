@@ -3,26 +3,17 @@ import { BEFORE_APP_SERIALIZED } from '@angular/platform-server';
 import { provideServerRendering, withRoutes } from '@angular/ssr';
 import { appConfig } from './app.config';
 import { serverRoutes } from './app.routes.server';
-import { fitGiantWords } from './shared/giant-words';
+import { prepareAtOnce } from './shared/prepare-at-once';
 
-/**
- * Copies `fitGiantWords` into the finished page, below everything that it measures. So the giant
- * words have their size from the first picture on, long before the app has been downloaded, and
- * fill the board again as soon as the real letters have taken the place of the stand-ins.
- */
-function fitWordsAtOnce(): () => void {
+function finishPage(): () => void {
   const document = inject(DOCUMENT);
-  return () => {
-    const script = document.createElement('script');
-    script.textContent = `{ const fit = ${fitGiantWords}; fit(); document.fonts.ready.then(fit); }`;
-    document.body.appendChild(script);
-  };
+  return () => prepareAtOnce(document);
 }
 
 const serverConfig: ApplicationConfig = {
   providers: [
     provideServerRendering(withRoutes(serverRoutes)),
-    { provide: BEFORE_APP_SERIALIZED, useFactory: fitWordsAtOnce, multi: true },
+    { provide: BEFORE_APP_SERIALIZED, useFactory: finishPage, multi: true },
   ],
 };
 

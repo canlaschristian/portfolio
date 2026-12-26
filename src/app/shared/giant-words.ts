@@ -5,15 +5,16 @@
  * next to the text, and `--enlarged`: how much larger than the page asks for this browser draws all
  * letters. Phones have a setting for that, and it must not change what is part of the picture.
  *
- * This also runs before the app has started, so that nothing moves when it does: see
- * `app.config.server.ts`, which copies the function into the prerendered page. That is why it
- * must not use anything from outside itself.
+ * This also runs before the app has started, so that nothing moves when it does: `prepareAtOnce`
+ * copies the function into the prerendered page. That is why it must not use anything from outside
+ * itself.
  */
 export function fitGiantWords(): void {
   const root = document.documentElement;
   const wide = matchMedia('(min-aspect-ratio: 1/1) and (min-width: 800px)').matches;
   const flat = root.classList.contains('flat');
-  const windowWidth = root.clientWidth;
+  // Not `clientWidth`: while the page is held, that one counts the strip kept free for a scrollbar.
+  const pageWidth = document.body.offsetWidth;
 
   for (const word of document.querySelectorAll<HTMLElement>('.word')) {
     word.classList.remove('two');
@@ -49,14 +50,14 @@ export function fitGiantWords(): void {
     }
     high = Math.max(44, high);
 
-    let full = windowWidth * 0.945;
+    let full = pageWidth * 0.945;
     let left = 50;
     let stretch = full / (natural * high);
     const mostStretch = isLowHero ? 2.4 : isHero ? 1.9 : 1.7;
     if (stretch > mostStretch && wide && !plain) {
       // No height left above the text: the word moves beside it.
       high = shareWide * height;
-      full = windowWidth * 0.59;
+      full = pageWidth * 0.59;
       left = 66.5;
       stretch = full / (natural * high);
     }

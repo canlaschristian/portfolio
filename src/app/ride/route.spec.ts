@@ -1,5 +1,5 @@
 import { EXPERIENCE } from '../content/experience';
-import { ARRIVE, LAST, STOPS, driveIn, nearestStop, roadAt } from './route';
+import { LAST, STOPS, nearestStop, roadAt } from './route';
 import type { RoadPoint } from './types';
 
 /** How far apart two points of the road are, in metres. */
@@ -26,14 +26,5 @@ describe('the route', () => {
     expect(STOPS.map(({ scroll }) => nearestStop(scroll))).toEqual([0, 1, 2, 3, 4]);
     expect(nearestStop(0)).toBe(0);
     expect(nearestStop(1)).toBe(4);
-  });
-
-  it('brings the jeepney in from afar and on to its mark, without a jump', () => {
-    expect(driveIn(0)).toEqual({ x: -0, z: 0, heading: 0 });
-    expect(distance(driveIn(ARRIVE), driveIn(0))).toBeGreaterThan(20);
-
-    for (let left = 0; left < ARRIVE; left += 0.25) {
-      expect(distance(driveIn(left), driveIn(left + 0.25))).toBeCloseTo(0.25, 2);
-    }
   });
 });

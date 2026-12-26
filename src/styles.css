@@ -2,11 +2,12 @@
  * Global styles: the fonts, the colours, and the pieces that several sections share.
  * Styles that belong to one section live next to that section's component.
  *
- * Three classes on <html> say what the page is doing:
- *   flat    the plain page, which reads from top to bottom: before the ride starts, and wherever
- *           it cannot run
- *   ready   the ride is there
- *   coming  the jeepney is driving in
+ * Four classes on <html> say what the page is doing:
+ *   flat     the plain page, which reads from top to bottom: before the ride starts, and wherever
+ *            it cannot run
+ *   loading  the page waits for the ride, behind the loading screen
+ *   ready    the ride is there
+ *   opening  the loading screen is turning into the first screen
  *
  * The shapes of the page depend on these media queries, which are also in `app/shared/media.ts`:
  *   wide    (min-aspect-ratio: 1/1) and (min-width: 800px); everything else is a tall screen

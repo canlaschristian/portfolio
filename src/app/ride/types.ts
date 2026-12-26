@@ -13,6 +13,7 @@ import type {
   Vector3,
   WebGLRenderer,
 } from 'three';
+import type { Opening } from './opening';
 
 /*
  * What the parts of the ride know about each other.
@@ -91,7 +92,9 @@ export interface Frame {
   /** Metres per second, smoothed. */
   readonly speed: number;
 
-  /** How bright the headlights flash on the way in, 0 to 1. */
+  /** The loading screen turns into the first screen: how far that is. `null` when it is over. */
+  readonly opening: Opening | null;
+  /** How bright the headlights shine by themselves, 0 to 1. */
   readonly wink: number;
   /** 1 while the visitor is about to press "Email me": the brake lights glow. */
   readonly brake: number;

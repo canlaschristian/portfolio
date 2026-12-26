@@ -96,15 +96,12 @@ function comingOrGoing(seat: Seat, f: Frame): Stance | null {
     return leaving(leaves);
   }
   const k = arrival(seat, f);
-  return k < 1 ? boarding(seat, wayIn(f), k) : seated(seat);
+  return k < 1 ? boarding(seat, wayIn(), k) : seated(seat);
 }
 
-/**
- * On a tall screen the text stands behind the jeepney, so everybody but the first five comes along
- * the kerb.
- */
-function wayIn({ x1 }: Frame): Way {
-  return wide.matches || x1 === 0 ? 'fromBehind' : 'alongKerb';
+/** On a tall screen the text stands behind the jeepney, so everybody comes along the kerb. */
+function wayIn(): Way {
+  return wide.matches ? 'fromBehind' : 'alongKerb';
 }
 
 /** The face of somebody who stands on the step at the back. */

@@ -59,18 +59,15 @@ function footholdOf({ at, heading }: Foot): Foothold {
 
 /**
  * How far somebody has got with getting on at this moment: 0 to 1, and more than that once they
- * sit. The five who pass on the fare get on while the roof lifts off, before the new text comes in.
- * The others come from the moment the camera looks down.
+ * sit. The five who pass on the fare got in on the loading screen (`layout/loading-screen`). The
+ * others come from the moment the camera looks down.
  */
 export function arrival(
   { passesFare, order }: Seat,
-  { x0, x1, x2, d2 }: Pick<Frame, 'x0' | 'x1' | 'x2' | 'd2'>,
+  { x1, x2, d2 }: Pick<Frame, 'x1' | 'x2' | 'd2'>,
 ): number {
-  if (passesFare) {
-    return (x0 - 0.04 - (4 - order) * 0.05) / 0.34;
-  }
-  if (x2 > 0) {
-    return 2; // They have all been sitting for a while.
+  if (passesFare || x2 > 0) {
+    return 2; // They have been sitting for a while.
   }
   // How far into the section Tools the visitor is; below 0 on the way there. It grows evenly with
   // the scrolling, so that people do not walk faster or slower half way.

@@ -13,6 +13,15 @@
   color: var(--cream);
 }
 
+/*
+ * The first screen builds itself up: see `ride/opening.ts`. The menu is never quite gone, or the
+ * browser would only begin to paint it when it appears.
+ */
+:host-context(.opening) .menu {
+  opacity: max(0.002, var(--shown));
+  will-change: opacity;
+}
+
 .menu[data-on='work'] {
   background: var(--mango);
   color: var(--ink);

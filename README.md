@@ -51,19 +51,21 @@ Two things are still placeholders:
 - **CV.** Put the PDF in `public/` and set `cvUrl` in `profile.ts` to its file name. Until then there is no "Download CV" link.
 - **Projects.** Two of the three are samples, and the text above them says so. To replace one, change it in `projects.ts` and that text in `sections/projects/projects.html`. Then put a picture of 920 by 552 pixels into `public/`, and its name into `ride/projects/screens.ts` in place of the painted one. When the last sample goes, change "Malapit na" ("coming soon") to "Kasya pa" in all three places: on the rain covers in `ride/projects/rain-covers.ts`, and in the giant word and the text in `sections/projects/projects.html`. That text is then `<b lang="fil">Kasya pa</b> means “there’s still room”. Your project could be next.`
 
-Three files in `public/` are pictures of the ride itself, so take them again when the jeepney changes: `jeepney-wide.webp` and `jeepney-tall.webp` stand in while the ride loads (their measures are in `sections/hero/parked-jeepney.ts`), and `preview.jpg` is what a chat or a post shows for a link to the page. `longhall.webp` is a picture of Longhall, for its screen in the first window.
+Three files in `public/` are pictures of the ride itself, so take them again when the jeepney changes: `jeepney-wide.webp` and `jeepney-tall.webp` stand in where there is no ride, or when it takes too long to load (their measures are in `sections/hero/parked-jeepney.ts`), and `preview.jpg` is what a chat or a post shows for a link to the page. The jeepney on the loading screen is a drawing, in `layout/loading-screen/boarding.html`. The live one takes its place, line for line as it looks from the side, so change that one with it. `longhall.webp` is a picture of Longhall, for its screen in the first window.
 
 ## How it works
 
-The page is ordinary HTML that can be read without the ride. That is also what search engines, screen readers and old browsers get. `src/app/ride/` is fetched later, and only by a browser that can draw it. The text stays as it is until the ride is ready to start.
+The page is ordinary HTML that can be read without the ride. That is also what search engines, screen readers and old browsers get. `src/app/ride/` is fetched later, and only by a browser that can draw it.
 
+- **The page waits for the ride.** Whoever scrolled on before it was there would never see the jeepney. So a loading screen covers everything until the ride has arrived: a jeepney takes five passengers on board, one for each fifth of it. If nothing new comes for fifteen seconds, or a file is missing, the page opens anyway, as the plain one. See `shared/hold-page.ts`, `shared/loading.ts` and `layout/loading-screen/`.
+- **The loading screen turns into the first screen**, in one shot of 1.4 seconds. A light runs along the drawn jeepney and leaves the live one behind it. That one drives off, the camera goes round to its front, and the name comes up behind the road like the sun. Then the road sinks, uncovers the text, and becomes the kerb at the bottom. Scrolling, a click or a key makes it hurry. All of it hangs on one clock, in `ride/opening.ts`; `ride/show-opening.ts` brings the page to each moment of it. If the page opens anywhere else, or the letters are very large, the jeepney drives off and pulls the screen away.
 - **Everything follows from the scroll position.** The same position always gives the same picture, so the ride runs backwards as well as forwards, and links, reload and the back button return to the right moment.
-- **Three classes on `<html>`** say what the page is doing: `flat` is the plain page, `ready` means that the ride is there, and `coming` that the jeepney is driving in. Windows less than 520 pixels high stay with the plain page. Where a browser enlarges all text, as phones have a setting for, that limit grows with it.
+- **Four classes on `<html>`** say what the page is doing: `flat` is the plain page, `loading` means that it waits for the ride behind the loading screen, `ready` that the ride is there, and `opening` that the loading screen is turning into the first screen. Windows less than 520 pixels high stay with the plain page. Where a browser enlarges all text, as phones have a setting for, that limit grows with it.
 - **It rests when nothing changes.** Frames are drawn only while something moves.
-- **Reduced motion** turns the ride into a few still pictures.
+- **Reduced motion** turns the ride into a few still pictures. The loading screen then fades, in a fifth of a second.
 - **three.js stays at exactly 0.160.0.** The ride replaces some lines of its shaders, so a newer version may look different or not start at all. Compare every scene with the design before you update it.
 
-While developing, `ride.to(section, through, change)` in the browser's console shows any moment: `ride.to(3, 0.5)` is half way through Experience. Sections count from 0.
+While developing, `ride.to(section, through, change)` in the browser's console shows any moment: `ride.to(3, 0.5)` is half way through Experience. Sections count from 0. `ride.opening(700)` shows the opening after 700 milliseconds; wait until the page has been open for three seconds, because then the time limit of the real one has passed.
 
 ## Where things are
 
@@ -71,7 +73,7 @@ While developing, `ride.to(section, through, change)` in the browser's console s
 | ------------------- | --------------------------------------------------------------------------- |
 | `src/styles.css`    | The global styles, from `src/styles/`: fonts, colours, shared pieces, print |
 | `src/app/sections/` | One folder per section of the page                                          |
-| `src/app/layout/`   | The menu with its cord, and the short version                               |
+| `src/app/layout/`   | The menu with its cord, the short version, and the loading screen           |
 | `src/app/shared/`   | What several parts use: links and history, sizes of the giant words, sounds |
 | `src/app/ride/`     | The ride, see below                                                         |
 | `src/testing/`      | Stand-ins for browser features the test environment lacks                   |
@@ -82,6 +84,7 @@ In `src/app/ride/`, start reading at `start.ts`, `engine.ts` and `scenery.ts`:
 | Path                                    | What is there                                                    |
 | --------------------------------------- | ---------------------------------------------------------------- |
 | `layout.ts`, `route.ts`, `cameras.ts`   | From the scroll position to the place on the road and the camera |
+| `opening.ts`, `show-opening.ts`         | How the loading screen turns into the first screen               |
 | `jeepney/`                              | The model of the jeepney and its painted boards                  |
 | `people/`                               | The passengers, the driver, and those who wait along the road    |
 | `cargo/`, `fare/`, `road/`, `projects/` | The load, the coin, the five towns, the windows with the screens |

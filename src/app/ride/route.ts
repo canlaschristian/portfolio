@@ -105,26 +105,3 @@ export function nearestStop(scroll: number): number {
 export const PARK = LATEST_STOP.at + 15;
 export const END = PARK + 8;
 export const LAST = LATEST_STOP.at + 26;
-
-/** How far away the jeepney is when it starts to drive in. */
-export const ARRIVE = 26;
-
-/**
- * The drive-in: out of the distance, straight towards the visitor, then a turn onto its mark, so
- * that it never crosses the text. `left`: metres still to go.
- */
-export function driveIn(left: number): RoadPoint {
-  const radius = 6;
-  const run = 0.3;
-  const turn = 0.62;
-  if (left <= run) {
-    return { x: -left, z: 0, heading: 0 };
-  }
-  const heading = clamp((left - run) / radius, 0, turn);
-  const straight = Math.max(0, left - run - radius * turn);
-  return {
-    x: -run - radius * Math.sin(heading) - Math.cos(heading) * straight,
-    z: radius * (Math.cos(heading) - 1) - Math.sin(heading) * straight,
-    heading,
-  };
-}

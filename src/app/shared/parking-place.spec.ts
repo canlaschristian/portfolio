@@ -22,7 +22,7 @@ describe('parkingPlace', () => {
         .mockReturnValue(new DOMRect(box.x, box.y + top, box.width, box.height));
 
     vi.stubGlobal('innerHeight', height);
-    vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(width);
+    vi.spyOn(section, 'offsetWidth', 'get').mockReturnValue(width);
     vi.spyOn(front, 'offsetHeight', 'get').mockReturnValue(height);
     place(section, -scrolled);
     place(front, hanging - scrolled);

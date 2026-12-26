@@ -33,6 +33,12 @@ describe('App accessibility', () => {
     expect(await problems()).toEqual([]);
   });
 
+  it('has none while the page waits for the ride', async () => {
+    document.documentElement.classList.add('loading');
+
+    expect(await problems()).toEqual([]);
+  });
+
   it('has none with the short version open either', async () => {
     fixture.nativeElement.querySelector('.menu button').click();
     await fixture.whenStable();

@@ -26,6 +26,7 @@ uniform float uRoad;
 uniform float uRoof;
 uniform float uNight;
 uniform float uSweep;
+uniform float uLight;
 uniform vec4 uCar;
 
 // The rest is only for materials that were given the reflections.

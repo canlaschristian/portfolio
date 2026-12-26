@@ -18,13 +18,20 @@ describe('getting on', () => {
     }
   });
 
-  it('is over in time: for the fare, and for the names of the tools', () => {
-    const fareIsPaid = { x0: 0.86, x1: 0, x2: 0, d2: 0 };
-    const toolsAreRead = { x0: 1, x1: 1, x2: 0, d2: 1 };
+  it('is over for five before the ride begins, because the loading screen shows it', () => {
+    const start = { x1: 0, x2: 0, d2: 0 };
+
+    const seated = SEATS.filter((seat) => arrival(seat, start) >= 1);
+
+    expect(seated).toEqual(SEATS.filter(({ passesFare }) => passesFare));
+    expect(seated.length).toBe(5);
+  });
+
+  it('is over for the others in time for the names of the tools', () => {
+    const toolsAreRead = { x1: 1, x2: 0, d2: 1 };
 
     for (const seat of SEATS) {
-      const moment = seat.passesFare ? fareIsPaid : toolsAreRead;
-      expect(arrival(seat, moment)).toBeGreaterThanOrEqual(1);
+      expect(arrival(seat, toolsAreRead)).toBeGreaterThanOrEqual(1);
     }
   });
 });

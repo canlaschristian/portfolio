@@ -10,29 +10,26 @@ describe('StandIn', () => {
     expect(standIn.isWanted()).toBe(false);
   });
 
-  it('keeps whoever asked for it waiting until it is on the screen', async () => {
-    const seen = vi.fn();
-    const shown = standIn.show().then(seen);
+  it('is on the screen as soon as it has been fetched', () => {
+    standIn.show();
     expect(standIn.isWanted()).toBe(true);
-    await Promise.resolve();
-    expect(seen).not.toHaveBeenCalled();
+    expect(standIn.isShown()).toBe(false);
 
     standIn.arrived();
-    await shown;
 
     expect(standIn.isShown()).toBe(true);
   });
 
-  it('is not needed while the live jeepney is on the screen', async () => {
+  it('is not needed while the live jeepney is on the screen', () => {
     document.documentElement.className = 'ready';
 
-    await standIn.show();
+    standIn.show();
 
     expect(standIn.isWanted()).toBe(false);
   });
 
   it('stays out of sight if the live jeepney was faster', () => {
-    void standIn.show();
+    standIn.show();
     document.documentElement.className = 'ready';
 
     standIn.arrived();
@@ -40,13 +37,13 @@ describe('StandIn', () => {
     expect(standIn.isShown()).toBe(false);
   });
 
-  it('is there when it is needed later, in a window that has become too low for the ride', async () => {
-    void standIn.show();
+  it('is there when it is needed later, in a window that has become too low for the ride', () => {
+    standIn.show();
     document.documentElement.className = 'ready';
     standIn.arrived();
 
     document.documentElement.className = 'ready flat';
-    await standIn.show();
+    standIn.show();
 
     expect(standIn.isShown()).toBe(true);
   });

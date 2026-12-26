@@ -1,0 +1,173 @@
+/*
+ * `--u`: how many pixels a centimetre of the jeepney takes up.
+ *
+ * All movement is left to the graphics card (`transform`, `translate` and `rotate`), so it goes on
+ * while the page is busy building the ride.
+ */
+:host {
+  display: block;
+  position: relative;
+  width: calc(932 * var(--u));
+  height: calc(262 * var(--u));
+}
+
+/* How far the light of the opening has come, in centimetres from the left end of the drawing. */
+@property --light {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: -312;
+}
+
+/*
+ * In the opening the live jeepney takes the place of the drawing, from the back to the front, and
+ * the drawing goes behind the left edge of a curtain: that one moves on with the light, and what
+ * hangs on it moves back by as much. Nothing has to be painted again for that.
+ */
+.curtain {
+  position: absolute;
+  inset: calc(-60 * var(--u)) calc(-60 * var(--u)) calc(-20 * var(--u)) 0;
+  overflow: clip;
+}
+
+.jeepney {
+  position: absolute;
+  top: calc(60 * var(--u));
+  left: calc(312 * var(--u));
+  width: calc(620 * var(--u));
+  height: calc(262 * var(--u));
+}
+
+.curtain,
+.jeepney {
+  will-change: translate;
+}
+
+:host-context(html.opening:not(.loading)) .curtain {
+  translate: calc((312 + var(--light)) * var(--u));
+}
+
+:host-context(html.opening:not(.loading)) .jeepney {
+  translate: calc((-312 - var(--light)) * var(--u));
+}
+
+/* Without an opening it drives off. */
+:host-context(html:not(.loading):not(.opening)) .curtain {
+  overflow: visible;
+}
+
+:host-context(html:not(.loading):not(.opening)) .jeepney {
+  transform: translateX(70vw);
+  transition: transform 0.56s cubic-bezier(0.55, 0, 0.85, 0.55);
+}
+
+svg {
+  position: absolute;
+  bottom: 0;
+  overflow: visible;
+}
+
+/* Empty it stands high at the back. Every passenger presses the springs down a little more. */
+.body {
+  left: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: 84% 84%;
+  rotate: calc((5 - var(--on-board)) * 0.16deg);
+  transition: rotate 0.25s cubic-bezier(0.3, 2.6, 0.5, 1);
+}
+
+:host-context(.loading) .body {
+  animation: idle 0.13s ease-in-out infinite alternate;
+}
+
+/* The live jeepney stands still when it takes over. */
+:host-context(.full) .body {
+  animation: none;
+}
+
+:host-context(html:not(.loading):not(.opening)) .body {
+  rotate: -0.8deg;
+}
+
+.wheel {
+  left: calc(var(--at) * var(--u));
+  width: calc(77 * var(--u));
+  height: calc(77 * var(--u));
+}
+
+:host-context(html:not(.loading):not(.opening)) .wheel {
+  rotate: 4turn;
+  transition: rotate 0.56s cubic-bezier(0.55, 0, 0.85, 0.55);
+}
+
+/* The colour of the screen: it hides that nobody really sits down. */
+.ground {
+  fill: var(--teal);
+}
+
+.sign {
+  font: 900 19px var(--word-font);
+  text-transform: uppercase;
+  fill: #14131a;
+}
+
+/* ---------- the passengers ---------- */
+
+/*
+ * Nothing in here takes longer than a quarter of a second. The last passenger has a little more than
+ * that before the page opens, see `Loading`: the drawing has to stand still then.
+ */
+
+/* From one window to the next it is as far as from one place in the line to the next. */
+.line {
+  --apart: calc(69 * var(--u));
+
+  position: absolute;
+  inset: 0;
+  transform: translateX(calc(var(--on-board) * var(--apart)));
+  transition: transform 0.25s cubic-bezier(0.45, 0.05, 0.35, 1);
+}
+
+/* They walk like paper dolls: with every place that they move up they lean to the other side. */
+.passenger {
+  left: calc(-33 * var(--u) - var(--place) * var(--apart));
+  width: calc(60 * var(--u));
+  height: calc(170 * var(--u));
+  transform-origin: 50% 100%;
+  scale: var(--size, 1);
+  rotate: -2.5deg;
+  transition:
+    opacity 0.2s,
+    rotate 0.25s ease-in-out,
+    translate 0.25s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+
+:host(.odd) .passenger {
+  rotate: 2.5deg;
+}
+
+:host-context(.loading) .passenger:not(.in) {
+  animation: fidget calc(0.36s + var(--place) * 0.05s) ease-in-out infinite alternate;
+}
+
+/* One step up, and on to the seat. */
+.passenger.in {
+  translate: calc(var(--shift) * var(--u)) calc(-22 * var(--u));
+}
+
+/* It leaves without them if the ride does not come. Then they do not slide along behind it. */
+:host-context(html:not(.loading)) .passenger:not(.in) {
+  opacity: 0;
+}
+
+@keyframes idle {
+  to {
+    translate: 0 calc(-1.5 * var(--u));
+  }
+}
+
+@keyframes fidget {
+  to {
+    transform: translateY(calc(-3 * var(--u)));
+  }
+}

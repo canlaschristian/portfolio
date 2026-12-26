@@ -28,7 +28,7 @@ export function lamps({ car, materials }: Jeepney): { update(f: Frame): void } {
   return {
     update(f) {
       const { night, wink, beep, near, ring } = f;
-      /** The headlights flash on the way in, and with the horn. */
+      /** The headlights: in the opening, when they say hello, and with the horn. */
       const flash = Math.max(wink, beep);
       const stop = braking(f);
 

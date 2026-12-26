@@ -7,11 +7,15 @@ import { distanceDriven, weigh } from './motion';
 import { fareWay } from './people/fare-way';
 import type { Play } from './play';
 import { mirroredColour } from './road/town-colours';
-import { driveIn, roadAt } from './route';
+import { openingAt } from './opening';
+import { roadAt } from './route';
 import type { Frame } from './types';
 
 /** Half the distance over which the bend of the road is measured, in metres. */
 const REACH = 1.2;
+
+/** How far behind the light of the opening the steel mirrors it, in metres. */
+const TRAIL = 0.28;
 
 export interface Circumstances {
   /** Seconds since the last frame. */
@@ -32,15 +36,13 @@ export function momentAt({ dt, now, drives, play, pointer, brake }: Circumstance
   const d3 = through(3);
   const fare = fareAt(through(1));
 
+  const shot = currentShot();
+  const opening = drives.opening === null ? null : openingAt(drives.opening, shot);
+
   const goal = distanceDriven();
-  const { left } = drives;
-  const travelled = goal - left;
-  /** On its way to the first screen: that road is not the one of the jobs. */
-  const isArriving = left > 0 && !goal;
-  const jeepney = isArriving ? driveIn(left) : roadAt(travelled);
-  const bend = isArriving
-    ? driveIn(left - REACH).heading - driveIn(left + REACH).heading
-    : roadAt(travelled + REACH).heading - roadAt(travelled - REACH).heading;
+  const travelled = goal - (opening ?? drives).left;
+  const jeepney = roadAt(travelled);
+  const bend = roadAt(travelled + REACH).heading - roadAt(travelled - REACH).heading;
   const { pitch, roll, whip, speed } = weigh(travelled, bend, dt);
 
   return {
@@ -55,19 +57,20 @@ export function momentAt({ dt, now, drives, play, pointer, brake }: Circumstance
     d3,
     d4: through(4),
     night: smoothstep(0.25, 0.85, x4),
-    shot: currentShot(),
+    shot: opening?.shot ?? shot,
     travelled,
     jeepney,
-    watched: roadAt(goal),
+    watched: opening ? jeepney : roadAt(goal),
     bend,
     pitch,
     roll,
     whip,
     speed,
-    wink: drives.headlights(now),
+    opening,
+    wink: opening?.lamps ?? drives.headlights(now),
     brake,
     pointer,
-    sweep: drives.sweep(now),
+    sweep: opening ? opening.light - TRAIL : drives.sweep(now),
     ...play,
     ...fare,
     coin: fareWay(stepOf(fare)),

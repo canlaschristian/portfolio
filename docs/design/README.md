@@ -83,6 +83,6 @@ Another fresh start, with an idea of its own: the page is a ride in a jeepney, d
 - **Without 3D, in a low window or on paper:** the same text as a plain page, or the short version on one sheet. With reduced motion: still pictures instead of a ride.
 - No photo, no contact form, no phone number.
 
-The site has moved on from the mockup in four places: the first screen has one paragraph under the heading instead of two, a button at the last stop leads back to the top, the second job at iRely says "promoted from junior" instead of "up from junior after 18 months", and the first window shows a real project, Longhall, in place of the client booking portal.
+The site has moved on from the mockup in five places: a loading screen, on which a jeepney takes passengers on board, covers the page until the ride is there and then turns into it, the first screen has one paragraph under the heading instead of two, a button at the last stop leads back to the top, the second job at iRely says "promoted from junior" instead of "up from junior after 18 months", and the first window shows a real project, Longhall, in place of the client booking portal.
 
 To confirm: "3+ years" (counted from Mar 2023), "Welcome to" above the employers' names, and the two jokes painted on the jeepney ("FOR HIRE" and "Katas ng .NET").
