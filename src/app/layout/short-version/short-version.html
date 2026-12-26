@@ -41,7 +41,9 @@
             <dt>{{ project.title }}</dt>
             <dd>
               {{ project.summary }} Built with {{ project.tools }}.
-              <a [href]="'https://' + project.site">{{ project.site }}</a>
+              <a target="_blank" rel="noopener" [href]="'https://' + project.site"
+                >{{ project.site }} <span class="visually-hidden">(opens in a new tab)</span></a
+              >
             </dd>
           </div>
         }

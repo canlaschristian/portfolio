@@ -49,7 +49,7 @@ Some words are painted on the 3D models:
 Two things are still placeholders:
 
 - **CV.** Put the PDF in `public/` and set `cvUrl` in `profile.ts` to its file name. Until then there is no "Download CV" link.
-- **Projects.** Two of the three are samples, and the text above them says so. To replace one, change it in `projects.ts` and that text in `sections/projects/projects.html`. Then put a picture of 920 by 552 pixels into `public/`, and its name into `ride/projects/screens.ts` in place of the painted one.
+- **Projects.** Two of the three are samples, and the text above them says so. To replace one, change it in `projects.ts` and that text in `sections/projects/projects.html`. Then put a picture of 920 by 552 pixels into `public/`, and its name into `ride/projects/screens.ts` in place of the painted one. When the last sample goes, change "Malapit na" ("coming soon") to "Kasya pa" in all three places: on the rain covers in `ride/projects/rain-covers.ts`, and in the giant word and the text in `sections/projects/projects.html`. That text is then `<b lang="fil">Kasya pa</b> means “there’s still room”. Your project could be next.`
 
 Three files in `public/` are pictures of the ride itself, so take them again when the jeepney changes: `jeepney-wide.webp` and `jeepney-tall.webp` stand in while the ride loads (their measures are in `sections/hero/parked-jeepney.ts`), and `preview.jpg` is what a chat or a post shows for a link to the page. `longhall.webp` is a picture of Longhall, for its screen in the first window.
 

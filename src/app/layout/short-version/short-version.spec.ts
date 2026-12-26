@@ -28,12 +28,13 @@ describe('ShortVersion', () => {
     );
   });
 
-  it('lists the real projects with their addresses, and none of the samples', () => {
+  it('lists the real projects, which open in a new tab, and none of the samples', () => {
     const real = PROJECTS.filter(({ site }) => site);
+    const links = [...sheet.querySelectorAll<HTMLAnchorElement>('dl a')];
 
     expect(listed('Projects')).toEqual(real.map(({ title }) => title));
-    expect([...sheet.querySelectorAll('dl a')].map((link) => link.textContent)).toEqual(
-      real.map(({ site }) => site),
+    expect(links.map(({ href, target }) => [href, target])).toEqual(
+      real.map(({ site }) => [`https://${site}/`, '_blank']),
     );
   });
 
@@ -44,7 +45,8 @@ describe('ShortVersion', () => {
 
     expect(descriptions).toEqual(
       PROJECTS.filter(({ site }) => site).map(
-        ({ summary, tools, site }) => `${summary} Built with ${tools}. ${site}`,
+        ({ summary, tools, site }) =>
+          `${summary} Built with ${tools}. ${site} (opens in a new tab)`,
       ),
     );
   });
