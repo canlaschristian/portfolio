@@ -6,12 +6,12 @@ import { lampLightAt } from './ground-light';
 import { shadowView } from './sun';
 
 describe('groundUnder', () => {
-  const start = { x0: 0, x1: 0, x2: 0, x3: 0, x4: 0, field: '#123456', shot: { cy: 0.5 } };
+  const start = { ground: [0, 0, 0, 0, 0], field: '#123456', shot: { cy: 0.5 } };
 
   it('keeps the colour of a section until the next one reaches the jeepney', () => {
     // The edge is far below the jeepney, then in the middle of it, and then far above it.
     const [before, between, after] = [0.1, 0.42, 0.9].map((x1) =>
-      groundUnder({ ...start, x0: 1, x1 }),
+      groundUnder({ ...start, ground: [1, x1, 0, 0, 0] }),
     );
 
     expect(before).toEqual({ from: PALETTE.mango, to: PALETTE.pink, share: 0 });
@@ -20,7 +20,7 @@ describe('groundUnder', () => {
   });
 
   it('shows the colour of the town while the jeepney is on the road', () => {
-    const { to, share } = groundUnder({ ...start, x0: 1, x1: 1, x2: 1 });
+    const { to, share } = groundUnder({ ...start, ground: [1, 1, 1, 0, 0] });
 
     expect(to).toBe('#123456');
     expect(share).toBe(1);

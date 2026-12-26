@@ -1,9 +1,7 @@
 import { CanvasTexture, Group, Mesh, MeshBasicMaterial, PlaneGeometry } from 'three';
-import { smoothstep } from '../maths';
 import { SIGN_FONT, paintedTexture } from '../painting';
 import { PALETTE } from '../palette';
 import { STOPS, Stop, roadAt } from '../route';
-import type { Frame } from '../types';
 import { runsAlongZ } from './beside-road';
 
 /* The years, painted on the ground beside the road: one at every stop. */
@@ -30,7 +28,8 @@ export function placeOfYear(stop: Stop, isWide: boolean): { x: number; z: number
 
 export function paintedYears(): {
   readonly group: Group;
-  update(f: Frame): void;
+  /** `staying`: how much of them is there, 0 to 1. */
+  update(staying: number): void;
   lay(isWide: boolean): void;
 } {
   const years = STOPS.map((stop) => {
@@ -56,10 +55,9 @@ export function paintedYears(): {
 
   return {
     group,
-    update({ x2, x3 }) {
-      const opacity = smoothstep(0.3, 0.9, x2) * (1 - smoothstep(0, 0.4, x3));
+    update(staying) {
       for (const { material } of years) {
-        material.opacity = opacity;
+        material.opacity = staying;
       }
     },
     lay(isWide) {

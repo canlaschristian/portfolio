@@ -1,6 +1,6 @@
 import type { Journey } from '../shared/journey';
 import type { Engine } from './engine';
-import { layout, placeAt } from './layout';
+import { cutTo, layout, placeAt } from './layout';
 import { sectionEnds } from './measure';
 import { calm, short, wide } from './media';
 import type { Page } from './page';
@@ -46,7 +46,7 @@ export function followPage(
       }
       measure();
       journey.bring();
-      layout.scroll = scrollY;
+      cutTo(scrollY);
       engine.wake();
     },
     options,

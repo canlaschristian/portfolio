@@ -4,8 +4,9 @@ import { calm, wide } from './media';
 import { STOPS, nearestStop } from './route';
 
 /*
- * Where we are in the ride. Everything here follows from the scroll position, so the picture plays
+ * Where we are in the ride. Everything here follows from a scroll position, so the picture plays
  * backwards as well as forwards, and jumping to a place gives the same picture as scrolling there.
+ * Mostly that is the position that the picture shows, but the page can be asked about as well.
  */
 
 export interface SectionBox {
@@ -34,21 +35,28 @@ export const layout = {
   sections: [] as readonly SectionBox[],
   /** What the loading screen showed, if the page was still behind it. */
   drawing: null as Drawing | null,
-  /** The scroll position, smoothed: the picture follows this one. */
+  /** The scroll position of the page. */
+  page: 0,
+  /** The scroll position that the picture shows: it follows the page, see `keep-up.ts`. */
   scroll: 0,
 };
 
-/** How far section `i` has been scrolled through while it is held on the screen. */
-export function scrolledThrough(i: number): number {
-  const { top, hold } = layout.sections[i];
-  return hold > 1 ? clamp((layout.scroll - top) / hold) : +(layout.scroll >= top);
+/** Brings the picture to a scroll position at once, together with the page. */
+export function cutTo(position: number): void {
+  layout.page = layout.scroll = position;
 }
 
-/** How far the page has scrolled from section `i` to the next one. */
-export function scrolledPast(i: number): number {
+/** How far section `i` has been scrolled through while it is held on the screen. */
+export function scrolledThrough(i: number, position = layout.scroll): number {
+  const { top, hold } = layout.sections[i];
+  return hold > 1 ? clamp((position - top) / hold) : +(position >= top);
+}
+
+/** How far section `i` has been scrolled out of the screen by the next one. */
+export function scrolledPast(i: number, position = layout.scroll): number {
   const { top, hold } = layout.sections[i];
   const end = top + hold;
-  return clamp((layout.scroll - end) / (layout.sections[i + 1].top - end));
+  return clamp((position - end) / (layout.sections[i + 1].top - end));
 }
 
 /** With reduced motion each section jumps between a few fixed poses. */
@@ -67,16 +75,17 @@ const POSES: readonly ((v: number) => number)[] = [
 ];
 
 /** How far through section `i` the picture is, 0 to 1. */
-export function through(i: number): number {
+export function through(i: number, position = layout.scroll): number {
   if (!calm.matches) {
-    return scrolledThrough(i);
+    return scrolledThrough(i, position);
   }
-  return i && !changeOf(i - 1) ? 0 : POSES[i](scrolledThrough(i));
+  return i && !changeOf(i - 1, position) ? 0 : POSES[i](scrolledThrough(i, position));
 }
 
 /** How far the picture has changed from section `i` into the next one, 0 to 1. */
-export function changeOf(i: number): number {
-  return calm.matches ? Math.round(scrolledPast(i)) : scrolledPast(i);
+export function changeOf(i: number, position = layout.scroll): number {
+  const past = scrolledPast(i, position);
+  return calm.matches ? Math.round(past) : past;
 }
 
 /** The scroll position of a moment: section, how far through it, how far into the change to the next. */

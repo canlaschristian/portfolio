@@ -61,11 +61,11 @@ export function roadSurface(gl: WebGLRenderer): { readonly group: Group; update(
   );
 
   /**
-   * The row of pixels in which a section begins. The colours of the page move with the real scroll
-   * position, so this takes that one and not the smoothed one in `layout.scroll`.
+   * The row of pixels in which a section begins. The colours are part of the page, so this goes by
+   * where the page is, and not by what the picture shows.
    */
   const rowOf = (section: number) =>
-    (layout.tallHeight - layout.sections[section].top + window.scrollY) * gl.getPixelRatio();
+    (layout.tallHeight - layout.sections[section].top + layout.page) * gl.getPixelRatio();
 
   return {
     group,

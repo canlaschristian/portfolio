@@ -71,6 +71,12 @@ export interface Frame {
   readonly d3: number;
   readonly d4: number;
 
+  /**
+   * The same as `x0` to `x4`, but for the ground: that is part of the page, and a swipe on a phone
+   * brings the page there before the picture.
+   */
+  readonly ground: readonly number[];
+
   /** 0 by day, 1 at night. */
   readonly night: number;
   readonly shot: Shot;

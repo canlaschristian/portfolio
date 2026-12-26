@@ -6,6 +6,9 @@
 /** A landscape window with room beside the text. Anything else gets the layout for a tall screen. */
 export const WIDE = '(min-aspect-ratio: 1/1) and (min-width: 800px)';
 
+/** Moved with a finger: a phone or a tablet. */
+export const TOUCH = '(hover: none) and (pointer: coarse)';
+
 /** The visitor asked their system to minimise motion. */
 export const CALM = '(prefers-reduced-motion: reduce)';
 

@@ -1,7 +1,7 @@
 import { currentShot } from './cameras';
 import type { Drives } from './drives';
 import { fareAt, stepOf } from './fare/timing';
-import { changeOf, through } from './layout';
+import { changeOf, layout, through } from './layout';
 import { smoothstep } from './maths';
 import { distanceDriven, weigh } from './motion';
 import { fareWay } from './people/fare-way';
@@ -56,6 +56,7 @@ export function momentAt({ dt, now, drives, play, pointer, brake }: Circumstance
     d2: through(2),
     d3,
     d4: through(4),
+    ground: [0, 1, 2, 3, 4].map((i) => changeOf(i, layout.page)),
     night: smoothstep(0.25, 0.85, x4),
     shot: opening?.shot ?? shot,
     travelled,

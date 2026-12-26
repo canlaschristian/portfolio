@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { WIDE } from '../shared/media';
+import { TOUCH, WIDE } from '../shared/media';
 import { useMedia } from '../../testing/fake-media';
 import { App } from '../app';
 import { cameras } from './cameras';
@@ -178,6 +178,21 @@ describe('attendOpening', () => {
 
     expect(drives.opening).toBeNull();
     expect(root.className).toBe('ready');
+  });
+
+  it('goes on after a swipe on a phone, where the picture is still at the first screen', () => {
+    useMedia(TOUCH);
+    layout.height = 750;
+    layout.scroll = 40;
+    vi.stubGlobal('scrollY', 800);
+
+    dispatchEvent(new Event('scroll'));
+    expect(drives.opening).not.toBeNull();
+
+    // A link has cut to that place.
+    layout.scroll = 800;
+    dispatchEvent(new Event('scroll'));
+    expect(drives.opening).toBeNull();
   });
 
   it('takes its time as long as somebody only watches', () => {

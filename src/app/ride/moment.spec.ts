@@ -3,7 +3,7 @@ import { useMedia } from '../../testing/fake-media';
 import { currentShot } from './cameras';
 import { Drives } from './drives';
 import { WHEEL_RADIUS } from './jeepney/dimensions';
-import { layout } from './layout';
+import { layout, positionOf } from './layout';
 import { momentAt } from './moment';
 import { STOP } from './opening';
 
@@ -89,6 +89,16 @@ describe('momentAt', () => {
     expect(f.opening).toBeNull();
     expect(f.shot).toBe(currentShot());
     expect(f.jeepney.x).toBeCloseTo(0);
+  });
+
+  it('knows where the ground is when a swipe has brought the page there before the picture', () => {
+    layout.scroll = positionOf(2);
+    layout.page = positionOf(3);
+
+    const f = moment();
+
+    expect(f.x2).toBe(0);
+    expect(f.ground).toEqual([1, 1, 1, 0, 0]);
   });
 
   it('lets the jeepney roll on to its mark at the last stop, while the camera waits there', () => {

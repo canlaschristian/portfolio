@@ -1,8 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { useMedia } from '../../testing/fake-media';
 import { App } from '../app';
-import { WIDE } from '../shared/media';
-import { layout, positionOf, scrolledPast, through } from './layout';
+import { TOUCH, WIDE } from '../shared/media';
+import type { Place } from '../shared/places';
+import { cutTo, layout, positionOf, scrolledPast, through } from './layout';
 import { Page, findPage } from './page';
 import { STOPS } from './route';
 import { showText } from './text';
@@ -14,7 +15,18 @@ describe('showText', () => {
 
   /** The ride is at a place: a section, how far through it, how far into the change to the next. */
   function show(section: number, held = 0, change = 0): void {
-    layout.scroll = positionOf(section, held, change);
+    cutTo(positionOf(section, held, change));
+    drawText();
+  }
+
+  /** A swipe has brought the page to one place, and the picture is still at another. */
+  function swipe(picture: Place, page: Place): void {
+    cutTo(positionOf(...picture));
+    layout.page = positionOf(...page);
+    drawText();
+  }
+
+  function drawText(): void {
     const [d1, d3, d4] = [through(1), through(3), through(4)];
     const travelled = STOPS[0].at + d3 * (STOPS[4].at - STOPS[0].at);
     showText(page, { d1, d3, d4, x3: scrolledPast(3), travelled } as Frame);
@@ -108,5 +120,55 @@ describe('showText', () => {
 
     show(2, 1, 0.2);
     expect(page.seatLists.map((list) => Number(list.style.opacity))).toEqual([0, 0]);
+  });
+
+  describe('after a swipe, when the page is there before the picture', () => {
+    beforeEach(() => useMedia(TOUCH));
+
+    it('takes the old text away with the page, and brings the new one with the picture', () => {
+      for (let section = 0; section < 5; section++) {
+        const [old, next]: Place[] = [
+          [section, 1, 0],
+          [section + 1, 0, 0],
+        ];
+
+        swipe(old, next);
+        expect(readable()).toEqual([]);
+        swipe(next, old);
+        expect(readable()).toEqual([]);
+      }
+    });
+
+    it('does not keep anybody waiting for the text until the whole scene is over', () => {
+      for (let section = 1; section < 6; section++) {
+        cutTo(positionOf(section));
+        layout.scroll = positionOf(section - 1, 1, 0.8);
+
+        drawText();
+
+        expect(readable()).toEqual([section]);
+      }
+    });
+
+    it('shows at once what the finger has chosen within a section', () => {
+      swipe([1, 0.06, 0], [1, 0.5, 0]);
+      expect(on(page.beats)).toEqual([1]);
+
+      swipe([3, STOPS[1].scroll, 0], [3, STOPS[2].scroll, 0]);
+      expect(on(page.jobs)).toEqual([2]);
+
+      swipe([4, 0.58, 0], [4, 0.32, 0]);
+      expect(on(page.shots)).toEqual([0]);
+    });
+
+    it('brings the hint and the names of the tools back with the picture', () => {
+      const shown = () => [page.hint, ...page.seatLists].map(({ style }) => Number(style.opacity));
+
+      swipe([1, 0.06, 0], [0, 0, 0]);
+      expect(shown()[0]).toBe(0);
+
+      swipe([1, 1, 0], [2, 1, 0]);
+      expect(shown().slice(1)).toEqual([0, 0]);
+    });
   });
 });

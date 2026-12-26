@@ -23,11 +23,21 @@ describe('the fare', () => {
   });
 
   it('has one label at a time on the way out, and all three on the way back', () => {
-    const labels = (d1: number) => labelStrengths({ x0: 1, x1: 0, d1, ...fareAt(d1) });
+    const labels = (d1: number) =>
+      labelStrengths({ x0: 1, x1: 0, ground: [1, 0], d1, ...fareAt(d1) });
 
     expect(labels(0)).toEqual([1, 0, 0]);
     expect(labels(0.3)).toEqual([0, 1, 0]);
     expect(labels(0.5)).toEqual([0, 0, 1]);
     expect(labels(1)).toEqual([1, 1, 1]);
+  });
+
+  it('takes the labels away with the page when a swipe leaves the section before the picture', () => {
+    const labels = (x0: number, x1: number, ground: readonly number[]) =>
+      labelStrengths({ x0, x1, ground, d1: 1, ...fareAt(1) });
+
+    expect(labels(1, 0, [1, 1])).toEqual([0, 0, 0]); // On to Tools.
+    expect(labels(1, 0, [0, 0])).toEqual([0, 0, 0]); // Back to the first screen.
+    expect(labels(0.5, 0, [1, 0])).toEqual([0, 0, 0]); // Not there yet.
   });
 });

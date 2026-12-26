@@ -18,7 +18,8 @@ import { bunting } from './bunting';
 
 /*
  * The town arches: one over the road at every stop, with the employer as the name of the town. An
- * arch lies on its back on the road at first, and stands up as the jeepney comes near.
+ * arch lies on its back on the road at first, and stands up as the jeepney comes near. They all lie
+ * down again when their ground leaves.
  */
 
 /** Painted above the name of the town. */
@@ -36,7 +37,7 @@ const SIGN = 2.95;
 export function townArches(
   { matte, solid }: Stage,
   { materials }: Jeepney,
-): { readonly group: Group; update(f: Frame): void } {
+): { readonly group: Group; update(f: Frame, staying: number): void } {
   const stripes = matte('#ffffff', { map: hazardStripes() });
   const paper = matte('#ffffff', { vertexColors: true, side: DoubleSide, roughness: 0.8 });
 
@@ -85,9 +86,7 @@ export function townArches(
 
   return {
     group,
-    update({ travelled, x3 }) {
-      // They all lie down again when Projects comes up.
-      const staying = 1 - smoothstep(0.5, 0.74, x3);
+    update({ travelled }, staying) {
       for (const { stop, arch } of arches) {
         const ahead = stop.at - travelled;
         const upright = uprightness(ahead) * staying;

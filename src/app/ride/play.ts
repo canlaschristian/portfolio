@@ -1,11 +1,12 @@
 import type { Object3D, PerspectiveCamera } from 'three';
 import { HALTS } from '../shared/places';
 import type { Sounds } from '../shared/sounds';
-import { layout, positionOf, scrolledPast } from './layout';
+import { layout, positionOf } from './layout';
 import { approach, clamp, smoothstep } from './maths';
 import { calm } from './media';
 import { rock } from './motion';
 import { Page } from './page';
+import { stillThere } from './text';
 import { vec } from './three-helpers';
 import type { Frame } from './types';
 
@@ -177,7 +178,7 @@ export function play(
     },
 
     placeHorn(f) {
-      horn.style.opacity = String(1 - smoothstep(0, 0.1, scrolledPast(0)));
+      horn.style.opacity = String(stillThere(0, [0, 0.1]));
       if (isPlaced || f.x0 > 0.01) {
         return;
       }

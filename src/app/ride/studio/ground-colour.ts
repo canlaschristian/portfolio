@@ -13,7 +13,7 @@ interface Ground {
 }
 
 /** What `groundUnder` has to know about a moment of the ride. */
-type Moment = Pick<Frame, 'x0' | 'x1' | 'x2' | 'x3' | 'x4' | 'field'> & {
+type Moment = Pick<Frame, 'ground' | 'field'> & {
   readonly shot: Pick<Shot, 'cy'>;
 };
 
@@ -38,7 +38,7 @@ export function groundUnder(f: Moment): Ground {
   /** How far down the screen the wheels are: a little below the point that the camera looks at. */
   const wheels = f.shot.cy + 0.08;
   let ground: Ground = { from: sections[0], to: sections[1], share: 0 };
-  for (const [i, change] of [f.x0, f.x1, f.x2, f.x3, f.x4].entries()) {
+  for (const [i, change] of f.ground.entries()) {
     if (change > 0) {
       /** How far down the screen the edge is: 1 at the bottom, 0 at the top. */
       const edge = 1 - change;
