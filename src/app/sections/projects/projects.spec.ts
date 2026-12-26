@@ -20,10 +20,16 @@ describe('Projects', () => {
     expect(real.length).toBeGreaterThan(0);
     for (const { i, site, credit } of real) {
       expect(links(cards[i])).toEqual([
-        [`Open ${site}`, `https://${site}/`],
-        ...(credit ? [[credit.text, credit.url]] : []),
+        [`Open ${site} in a new tab`, `https://${site}/`],
+        ...(credit ? [[`${credit.text} (opens in a new tab)`, credit.url]] : []),
       ]);
     }
+  });
+
+  it('stays open in its own tab when the visitor goes to one of them', () => {
+    const targets = cards.flatMap((card) => [...card.querySelectorAll('a')].map((a) => a.target));
+
+    expect(new Set(targets)).toEqual(new Set(['_blank']));
   });
 
   it('says on the strip of every card what the project is made with', () => {
