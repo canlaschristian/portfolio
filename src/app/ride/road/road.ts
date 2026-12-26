@@ -1,4 +1,5 @@
 import { Group } from 'three';
+import { smoothstep } from '../maths';
 import { wide } from '../media';
 import type { Page } from '../page';
 import { bystanders } from '../people/bystanders';
@@ -35,17 +36,39 @@ export function road(stage: Stage, jeepney: Jeepney, page: Page): Road {
   return {
     paint: groundPainter(page),
     update(f) {
-      // There is a road only while some of Experience is on the screen.
-      world.visible = f.x2 > 0.02 && f.x3 < 0.98;
+      // There is a road only while some of the ground of Experience is on the screen.
+      const [, , comes, leaves] = f.ground;
+      world.visible = comes > 0.02 && leaves < 0.98;
       if (world.visible) {
+        const there = whatIsThere(f);
         surface.update(f);
-        years.update(f);
-        arches.update(f);
-        crowd.update(f);
+        years.update(there.years);
+        arches.update(f, there.arches);
+        crowd.update(f, there.people);
       }
     },
     lay() {
       years.lay(wide.matches);
     },
+  };
+}
+
+/**
+ * How much there is of everything on the ground of Experience, 0 to 1. It comes with the picture. But
+ * when a swipe takes the ground away before the picture has moved on, it leaves with the ground.
+ */
+export function whatIsThere({ x2, x3, ground }: Pick<Frame, 'x2' | 'x3' | 'ground'>): {
+  readonly years: number;
+  readonly arches: number;
+  readonly people: number;
+} {
+  const [, , comes, leaves] = ground;
+  const here = Math.min(x2, comes);
+  const gone = Math.max(x3, leaves);
+  const standing = smoothstep(0.25, 0.55, here);
+  return {
+    years: smoothstep(0.3, 0.9, here) * (1 - smoothstep(0, 0.4, gone)),
+    arches: standing * (1 - smoothstep(0.5, 0.74, gone)),
+    people: standing * (1 - smoothstep(0.15, 0.38, gone)),
   };
 }

@@ -6,9 +6,10 @@ import type { Sounds } from '../shared/sounds';
 import type { StandIn } from '../shared/stand-in';
 import { aimCamera } from './cameras';
 import { Drives } from './drives';
-import { layout, placeAt, positionOf } from './layout';
+import { keepUp, scrollPage } from './keep-up';
+import { cutTo, layout, placeAt, positionOf } from './layout';
 import { Loop } from './loop';
-import { approach, clamp } from './maths';
+import { clamp } from './maths';
 import { makeRoomForJobs, measurePage } from './measure';
 import { calm, short } from './media';
 import { momentAt } from './moment';
@@ -126,14 +127,14 @@ export class Engine implements RunningRide {
     // Very small, because only the preparations count that it makes the graphics card do.
     this.stage.gl.setSize(96, 64, false);
     for (const scene of SCENES) {
-      layout.scroll = positionOf(...scene);
+      cutTo(positionOf(...scene));
       this.drawPicture();
       await nextTask();
     }
     settle();
   }
 
-  /** Draws the ride at `layout.scroll`, and brings the page to the same moment. */
+  /** Draws the ride at `layout.scroll`, and brings the text and the colours of the page up to date. */
   draw(dt = 0): void {
     const { page, scenery, toys } = this;
     const f = this.drawPicture(dt);
@@ -188,16 +189,13 @@ export class Engine implements RunningRide {
 
   /** Scrolls to a place. */
   bring(place: Place, isSmooth: boolean): void {
-    const top = positionOf(...place);
-    if (Math.abs(top - scrollY) > 4) {
-      scrollTo({ top, behavior: isSmooth && !calm.matches ? 'smooth' : 'instant' });
-    }
+    scrollPage(positionOf(...place), isSmooth);
   }
 
   /** The cord was pulled. The link has already cut to the last stop: the jeepney rolls on to its mark. */
   stopHere(): void {
     this.toys.ring();
-    layout.scroll = scrollY;
+    cutTo(scrollY);
     settle();
     if (!calm.matches) {
       this.drives.halt();
@@ -209,7 +207,7 @@ export class Engine implements RunningRide {
   show(place: Place): string {
     const top = positionOf(...place);
     scrollTo({ top, behavior: 'instant' });
-    layout.scroll = top;
+    cutTo(top);
     this.drives.stop();
     this.services.journey.updateSection();
     this.draw();
@@ -261,21 +259,13 @@ export class Engine implements RunningRide {
       }
     }
     const dt = clamp(gap / 1000, 0.001, 0.05);
-
-    // The picture follows the scroll position softly, but a jump of the page is a cut.
-    const goal = scrollY;
-    const isCut = calm.matches || Math.abs(goal - layout.scroll) > layout.height * 2.5;
-    layout.scroll = isCut ? goal : approach(layout.scroll, goal, 8.5, dt);
-    if (Math.abs(goal - layout.scroll) < 0.3) {
-      layout.scroll = goal;
-    }
-
+    keepUp(dt);
     if (!isOpening) {
       visitor.follow(dt);
     }
     drives.step(now, gap);
     this.draw(calm.matches ? 0 : dt);
-    return layout.scroll !== goal || isSwaying() || drives.isBusy(now);
+    return layout.scroll !== layout.page || isSwaying() || drives.isBusy(now);
   }
 }
 

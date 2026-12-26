@@ -37,9 +37,20 @@ export function currentLabel(fare: FareProgress): number {
   return step < 4.3 ? 1 : 2;
 }
 
-/** How clearly each label shows, from 0 to 1: one at a time on the way out, all three on the way back. */
-export function labelStrengths({ x0, x1, d1, go }: Pick<Frame, 'x0' | 'x1' | 'd1' | 'go'>) {
-  const section = smoothstep(0.92, 1, x0) * (1 - smoothstep(0, 0.12, x1));
+/**
+ * How clearly each label shows, from 0 to 1: one at a time on the way out, all three on the way back.
+ * They come with the picture, but leave as soon as the page does.
+ */
+export function labelStrengths({
+  x0,
+  x1,
+  d1,
+  go,
+  ground,
+}: Pick<Frame, 'x0' | 'x1' | 'd1' | 'go' | 'ground'>) {
+  const section =
+    smoothstep(0.92, 1, Math.min(x0, ground[0])) *
+    (1 - smoothstep(0, 0.12, Math.max(x1, ground[1])));
   const all = smoothstep(0.7, 0.82, d1);
   const second = smoothstep(1.3, 1.8, go);
   const third = smoothstep(4.1, 4.5, go);

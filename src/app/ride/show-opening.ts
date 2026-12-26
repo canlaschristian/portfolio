@@ -1,4 +1,5 @@
 import type { Drives } from './drives';
+import { hasOwnPace } from './keep-up';
 import { layout } from './layout';
 import { lerp } from './maths';
 import { DRAWN } from './measure';
@@ -69,8 +70,10 @@ export function attendOpening(page: Page, drives: Drives, signal: AbortSignal): 
   const timer = setTimeout(finish, LATEST);
   signal.addEventListener('abort', finish, { signal: listening.signal });
 
-  // After the End key, for example, the first screen is out of sight, and so is all of this.
-  const goOn = () => (scrollY > layout.height ? finish() : drives.hurry());
+  // After the End key, for example, the first screen is out of sight, and so is all of this. But
+  // after a swipe on a phone the picture is still there: it follows in its own time.
+  const isOutOfSight = () => (hasOwnPace() ? layout.scroll : scrollY) > layout.height;
+  const goOn = () => (isOutOfSight() ? finish() : drives.hurry());
   for (const type of IMPATIENCE) {
     addEventListener(type, goOn, { signal: listening.signal, passive: true });
   }

@@ -21,19 +21,22 @@ export interface Bystander {
   readonly order: number;
 }
 
-/** The people at the stops. If there are more places than people in `WAITING`, it starts again. */
+/**
+ * The people at the stops. If there are more places than people in `WAITING`, it starts again.
+ * `staying`: how much of them is there, 0 to 1. They leave when their ground does.
+ */
 export function bystanders(
   stage: Stage,
   places: readonly Bystander[],
-): { readonly group: Group; update(f: Frame): void } {
+): { readonly group: Group; update(f: Frame, staying: number): void } {
   const looks = places.map((_, i) => WAITING[i % WAITING.length]);
   const crowd = figures(looks, stage);
 
   return {
     group: crowd.group,
-    update(f) {
+    update(f, staying) {
       places.forEach((place, i) => {
-        const seen = visibility(place.stop - f.travelled);
+        const seen = visibility(place.stop - f.travelled) * staying;
         if (seen <= 0) {
           return;
         }

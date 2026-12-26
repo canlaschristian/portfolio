@@ -1,7 +1,10 @@
-import { CALM, WIDE, tooLow } from '../shared/media';
+import { CALM, TOUCH, WIDE, tooLow } from '../shared/media';
 
 /** Matches a landscape window; anything else gets the layout for a tall screen. */
 export const wide = matchMedia(WIDE);
+
+/** Matches a phone or a tablet. */
+export const touch = matchMedia(TOUCH);
 
 /** Matches when the visitor asked for less motion: the ride then jumps between fixed poses. */
 export const calm = matchMedia(CALM);

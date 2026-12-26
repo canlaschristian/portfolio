@@ -3,7 +3,7 @@ import type { Loading } from '../shared/loading';
 import { hasPainted } from '../shared/waiting';
 import type { Engine } from './engine';
 import { followPage } from './follow-page';
-import { layout } from './layout';
+import { cutTo } from './layout';
 import { short } from './media';
 import type { Page } from './page';
 import { restOnPictures } from './swipe';
@@ -39,7 +39,7 @@ export async function takeOver(
   engine.measure();
   if (!short.matches) {
     journey.bring();
-    layout.scroll = scrollY;
+    cutTo(scrollY);
     engine.appear();
   }
   followPage(page, engine, journey, signal);
