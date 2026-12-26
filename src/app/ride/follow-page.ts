@@ -39,7 +39,8 @@ export function followPage(
     'resize',
     () => {
       const isSameSize =
-        layout.width === page.root.clientWidth && layout.tallHeight === page.backdrop.offsetHeight;
+        layout.width === page.backdrop.offsetWidth &&
+        layout.tallHeight === page.backdrop.offsetHeight;
       if (isPlain() === short.matches && (isPlain() || isSameSize)) {
         return; // Only the address bar of a phone has come or gone.
       }

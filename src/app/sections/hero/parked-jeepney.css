@@ -2,73 +2,19 @@
   display: contents;
 }
 
-.headlights,
 .picture {
   position: absolute;
   z-index: 1;
-  left: 0;
-  top: 0;
+  /* By way of variables, because `NgOptimizedImage` clears `inset`, and `left` and `top` with it. */
+  left: var(--left, 0);
+  top: var(--top, 0);
+  height: auto;
   pointer-events: none;
   visibility: hidden;
 }
 
-.headlights.on,
 .picture.on {
   visibility: visible;
-}
-
-/* `--metre`: how many pixels a metre takes up there. */
-.headlights {
-  --glow: radial-gradient(
-    circle closest-side,
-    #fff,
-    #fff0c4 12%,
-    rgb(255 240 196 / 0.33) 40%,
-    rgb(255 240 196 / 0)
-  );
-
-  width: calc(var(--metre) * 2.58);
-  height: calc(var(--metre) * 1.3);
-  translate: -50% -50%;
-  background:
-    var(--glow) 0 50% / calc(var(--metre) * 1.3) 100% no-repeat,
-    var(--glow) 100% 50% / calc(var(--metre) * 1.3) 100% no-repeat;
-}
-
-.headlights.on {
-  animation: approach 3s cubic-bezier(0.2, 0.6, 0.4, 1) both;
-}
-
-:host-context(.ready) .headlights {
-  opacity: 0;
-  animation: pass 0.35s;
-}
-
-@keyframes approach {
-  from {
-    opacity: 0;
-    transform: translate(calc(var(--metre) * 0.39), calc(var(--metre) * -0.26)) scale(0.4);
-  }
-
-  25% {
-    opacity: 0.9;
-  }
-}
-
-@keyframes pass {
-  from {
-    opacity: 0.9;
-  }
-}
-
-/* By way of variables, because `NgOptimizedImage` clears `inset`, and `left` and `top` with it. */
-.picture {
-  left: var(--left, 0);
-  top: var(--top, 0);
-  height: auto;
-}
-
-.picture.on {
   animation: roll-in 1.1s cubic-bezier(0.15, 0.7, 0.3, 1);
 }
 

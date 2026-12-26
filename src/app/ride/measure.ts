@@ -1,16 +1,44 @@
-import { layout } from './layout';
+import { type Drawing, layout } from './layout';
 import { wide } from './media';
 import { Page } from './page';
 
+/**
+ * The drawing in `boarding.html`, in metres: how long it is, where the jeepney has its middle, and
+ * how long the road is under it.
+ */
+export const DRAWN = { length: 6.2, middle: 3, road: 9.32 };
+
 /** Measures the page into `layout`. */
 export function measurePage(page: Page): void {
-  layout.width = page.root.clientWidth;
+  const { offsetWidth: width, offsetHeight: tallHeight } = page.backdrop;
+  const isOtherWindow = width !== layout.width || tallHeight !== layout.tallHeight;
+  layout.width = width;
   layout.height = page.fronts[0].offsetHeight;
-  layout.tallHeight = page.backdrop.offsetHeight;
+  layout.tallHeight = tallHeight;
   layout.sections = page.sections.map((section) => ({
     top: section.offsetTop,
     hold: Math.max(0, section.offsetHeight - layout.tallHeight),
   }));
+  if (page.root.classList.contains('loading')) {
+    layout.drawing = findDrawing(page);
+  } else if (isOtherWindow) {
+    layout.drawing = null; // Everything has another place now, so this ends the opening.
+  }
+}
+
+/**
+ * The jeepney on the loading screen. The live one takes its place when the page opens, if the text
+ * of the first screen begins below the road, which hides it until then. Very large letters leave no
+ * room for that.
+ */
+function findDrawing({ drawing, road, copies }: Page): Drawing | null {
+  const { top: ground, bottom } = road.getBoundingClientRect();
+  if (copies[0].getBoundingClientRect().top < bottom) {
+    return null;
+  }
+  const { left, width } = drawing.getBoundingClientRect();
+  const scale = width / DRAWN.length;
+  return { x: left + DRAWN.middle * scale, ground, scale };
 }
 
 /** How high the tallest job card is. */

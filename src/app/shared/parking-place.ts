@@ -26,7 +26,7 @@ export function parkingPlace(hero: HTMLElement): ParkingPlace {
   const view = hero.ownerDocument.defaultView!;
   const front = hero.querySelector<HTMLElement>('.front')!;
   const copy = front.querySelector('.copy')!.getBoundingClientRect();
-  const width = hero.ownerDocument.documentElement.clientWidth;
+  const width = hero.offsetWidth;
   const height = front.offsetHeight;
   const word = capHeight(hero);
   const wide = view.matchMedia(WIDE).matches;

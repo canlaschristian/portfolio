@@ -1,6 +1,7 @@
 <app-menu (shortVersion)="sheet.open()" />
 
 <main (focusin)="journey.followFocus($event)">
+  <app-loading-screen />
   <app-hero (shortVersion)="sheet.open()" />
   <app-services />
   <app-tools />

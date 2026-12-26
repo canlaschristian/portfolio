@@ -2,6 +2,7 @@ import { watchForStandstill } from './standstill';
 
 describe('watchForStandstill', () => {
   let scrolled: number;
+  let isHeld: boolean;
   let watching: AbortController;
   let standstill: () => Promise<void>;
 
@@ -22,9 +23,10 @@ describe('watchForStandstill', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     scrolled = 0;
+    isHeld = false;
     vi.spyOn(window, 'scrollY', 'get').mockImplementation(() => scrolled);
     watching = new AbortController();
-    standstill = watchForStandstill(watching.signal);
+    standstill = watchForStandstill(() => isHeld, watching.signal);
   });
 
   afterEach(() => {
@@ -62,6 +64,17 @@ describe('watchForStandstill', () => {
     const hasCome = wait();
 
     expect(await hasCome(5000)).toBe(false);
+  });
+
+  it('comes between two quick swipes on a page that cannot be scrolled yet', async () => {
+    isHeld = true;
+    touch('touchstart', 1);
+    const hasCome = wait();
+    expect(await hasCome(1000)).toBe(false);
+
+    touch('touchend', 0);
+
+    expect(await hasCome(160)).toBe(true);
   });
 
   it('is not waited for any longer when the ride is called off', async () => {

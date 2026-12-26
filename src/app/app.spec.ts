@@ -14,7 +14,8 @@ describe('App', () => {
   const textOf = (element: Element) => element.textContent!.replace(/\s+/g, ' ').trim();
 
   beforeEach(async () => {
-    fixture = TestBed.createComponent(App);
+    document.documentElement.classList.add('loading'); // As `holdPage` leaves it.
+    fixture = TestBed.createComponent(App, { inferTagName: true });
     await fixture.whenStable();
     page = fixture.nativeElement;
   });
@@ -64,6 +65,31 @@ describe('App', () => {
     await vi.waitFor(() => expect(all('.picture')).toHaveLength(1));
 
     expect(document.documentElement.classList.contains('flat')).toBe(true);
+  });
+
+  it('does not wait for a ride that cannot run', () => {
+    expect(document.documentElement.classList.contains('loading')).toBe(false);
+  });
+
+  it('has one loading screen, which lies in front of all sections', () => {
+    expect(all('app-loading-screen')).toEqual([page.querySelector('main')!.firstElementChild]);
+  });
+
+  // Without the global styles, as here: they may arrive later than the first picture.
+  it('cannot be scrolled or used behind the loading screen, from the first picture on', () => {
+    document.documentElement.classList.add('loading');
+
+    expect(getComputedStyle(document.documentElement).overflowY).toBe('hidden');
+    const reachable = all('a, button').filter(
+      (one) => getComputedStyle(one).visibility !== 'hidden',
+    );
+    expect(reachable).toEqual([]);
+  });
+
+  it('says whose page it is, to a screen reader, even behind the loading screen', () => {
+    document.documentElement.classList.add('loading');
+
+    expect(getComputedStyle(page.querySelector('h1')!).visibility).toBe('visible');
   });
 
   it('opens the short version from the menu and from the first screen', async () => {

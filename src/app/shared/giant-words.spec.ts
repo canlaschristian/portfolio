@@ -2,7 +2,10 @@ import { WIDE } from './media';
 import { capHeight, fitGiantWords } from './giant-words';
 import { useMedia } from '../../testing/fake-media';
 
-/** A page with one giant word, in a window of 1200 by 800 pixels. */
+/**
+ * A page with one giant word, 1200 by 800 pixels. The window is wider by the strip that is kept free
+ * for a scrollbar: behind the loading screen `clientWidth` counts that as well.
+ */
 function openPage(): HTMLElement {
   document.body.innerHTML = `
     <section id="contact">
@@ -10,7 +13,8 @@ function openPage(): HTMLElement {
       <div class="front"><div class="copy"></div></div>
     </section>`;
   vi.stubGlobal('innerHeight', 800);
-  vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(1200);
+  vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(1215);
+  vi.spyOn(document.body, 'offsetWidth', 'get').mockReturnValue(1200);
   return document.querySelector('section')!;
 }
 
@@ -42,7 +46,7 @@ describe('fitGiantWords', () => {
     document.documentElement.removeAttribute('style');
   });
 
-  it('stretches a word across the window, at the height that it asks for', () => {
+  it('stretches a word across the page, at the height that it asks for', () => {
     useMedia(WIDE);
     document.documentElement.className = '';
     const section = openPage();
@@ -51,7 +55,7 @@ describe('fitGiantWords', () => {
     fitGiantWords();
 
     expect(capHeight(section)).toBeCloseTo(0.4 * 800);
-    // 240 pixels at a letter height of 80, so 960 at 320, stretched to 94.5% of the window.
+    // 240 pixels at a letter height of 80, so 960 at 320, stretched to 94.5% of the page.
     const word = section.querySelector<HTMLElement>('.word')!;
     expect(word.style.transform).toBe(`translateX(-50%) scaleX(${1134 / 960})`);
     expect(section.classList.contains('beside')).toBe(false);

@@ -8,6 +8,16 @@ export interface Page {
   /** The short version. While it is open the page behind it stays where it is. */
   readonly sheet: HTMLDialogElement;
 
+  /**
+   * The loading screen, and what it shows: the drawn jeepney behind the edge of a curtain, the road,
+   * and the words below it.
+   */
+  readonly loadingScreen: HTMLElement;
+  readonly curtain: HTMLElement;
+  readonly drawing: HTMLElement;
+  readonly road: HTMLElement;
+  readonly message: HTMLElement;
+
   /** The six sections, the text in front of each one, and the block of words at its heart. */
   readonly sections: readonly HTMLElement[];
   readonly fronts: readonly HTMLElement[];
@@ -58,6 +68,11 @@ export function findPage(document: Document): Page {
     menu: one('.menu'),
     main: one('main'),
     sheet: one<HTMLDialogElement>('#sheet'),
+    loadingScreen: one('app-loading-screen'),
+    curtain: one('app-loading-screen .curtain'),
+    drawing: one('app-loading-screen .jeepney'),
+    road: one('app-loading-screen .road'),
+    message: one('app-loading-screen .message'),
     sections: all('main section'),
     fronts: all('main .front'),
     copies: all('main .copy'),

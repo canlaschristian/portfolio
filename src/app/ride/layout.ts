@@ -15,6 +15,15 @@ export interface SectionBox {
   readonly hold: number;
 }
 
+/** The jeepney on the loading screen, and the road under it. */
+export interface Drawing {
+  /** The point of it where the live jeepney has its middle, on the road. */
+  readonly x: number;
+  readonly ground: number;
+  /** Pixels to the metre. */
+  readonly scale: number;
+}
+
 /** What was measured last, in pixels. */
 export const layout = {
   width: 0,
@@ -23,6 +32,8 @@ export const layout = {
   /** The height once a phone has hidden its address bar. */
   tallHeight: 0,
   sections: [] as readonly SectionBox[],
+  /** What the loading screen showed, if the page was still behind it. */
+  drawing: null as Drawing | null,
   /** The scroll position, smoothed: the picture follows this one. */
   scroll: 0,
 };

@@ -17,6 +17,8 @@ export const uniforms = {
   uNight: { value: 0 },
   /** The bar of light that runs along the steel, in metres along the jeepney; -99 when there is none. */
   uSweep: { value: -99 },
+  /** The light of the opening, which turns the drawing into steel: measured in the same way. */
+  uLight: { value: -99 },
   /** The ribbons and aerials: how far they stream back, their flutter, and how far the aerials swing. */
   uWind: { value: new Vector3() },
 };

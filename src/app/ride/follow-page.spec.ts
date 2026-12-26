@@ -29,13 +29,11 @@ describe('followPage', () => {
       },
     );
     page = {
-      root: {
-        classList: document.documentElement.classList,
-        get clientWidth() {
+      root: document.documentElement,
+      backdrop: {
+        get offsetWidth() {
           return size.width;
         },
-      },
-      backdrop: {
         get offsetHeight() {
           return size.height;
         },

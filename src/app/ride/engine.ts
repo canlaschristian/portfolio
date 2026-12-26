@@ -1,4 +1,5 @@
 import type { Journey, RunningRide } from '../shared/journey';
+import type { Loading } from '../shared/loading';
 import type { PageFit } from '../shared/page-fit';
 import type { Place } from '../shared/places';
 import type { Sounds } from '../shared/sounds';
@@ -12,9 +13,11 @@ import { makeRoomForJobs, measurePage } from './measure';
 import { calm, short } from './media';
 import { momentAt } from './moment';
 import { isSwaying, rock, settle } from './motion';
+import { type Entrance, entrance } from './opening';
 import type { Page } from './page';
 import { Toys, play } from './play';
 import type { Scenery } from './scenery';
+import { attendOpening, showOpening } from './show-opening';
 import { Sharpness, sharpness } from './studio/sharpness';
 import { showText } from './text';
 import { nextTask } from './three-helpers';
@@ -24,6 +27,7 @@ import { Visitor, watchVisitor } from './visitor';
 /** What the ride needs from the page around it. */
 export interface RideServices {
   readonly journey: Journey;
+  readonly loading: Loading;
   readonly pageFit: PageFit;
   readonly sounds: Sounds;
   readonly standIn: StandIn;
@@ -49,6 +53,7 @@ export class Engine implements RunningRide {
   private readonly sharp: Sharpness;
   private readonly toys: Toys;
   private readonly visitor: Visitor;
+  private entrance: Entrance = 'still';
   /** Whether the plain page has just turned into the ride, and nothing has been drawn there yet. */
   private hasJustBegun = false;
 
@@ -58,7 +63,7 @@ export class Engine implements RunningRide {
     private readonly stage: Stage,
     private readonly scenery: Scenery,
     private readonly services: RideServices,
-    signal: AbortSignal,
+    private readonly signal: AbortSignal,
   ) {
     const { gl, camera } = stage;
     const wake = (milliseconds?: number) => this.wake(milliseconds);
@@ -91,10 +96,12 @@ export class Engine implements RunningRide {
     this.hasJustBegun ||= classList.contains('flat');
     classList.toggle('flat', short.matches);
     if (short.matches) {
-      layout.width = page.root.clientWidth;
+      layout.width = page.backdrop.offsetWidth;
+      layout.drawing = null;
+      showOpening(page, null);
       pageFit.fit();
       journey.updateSection();
-      void standIn.show();
+      standIn.show();
       return;
     }
     measurePage(page);
@@ -128,44 +135,54 @@ export class Engine implements RunningRide {
 
   /** Draws the ride at `layout.scroll`, and brings the page to the same moment. */
   draw(dt = 0): void {
-    const { drives, page, scenery, toys } = this;
+    const { page, scenery, toys } = this;
     const f = this.drawPicture(dt);
-    page.root.classList.toggle('coming', drives.left > 0);
+    showOpening(page, f.opening);
     showText(page, f);
     scenery.updatePage(f);
-    if (!drives.left) {
+    if (!f.opening) {
       toys.placeHorn(f);
     }
     if (this.hasJustBegun) {
       // The plain page showed all five jobs, and the ride shows one. The others do not fade away
       // on top of it: they are gone.
-      finishFades();
+      page.sections.forEach(finishFades);
       this.hasJustBegun = false;
     }
   }
 
-  /** The first picture. On the first screen the jeepney drives in, unless its picture is there. */
+  /** Draws the first picture, and nothing moves yet. The page may still be closed. */
   appear(): void {
     const { drives, page } = this;
-    const isOnFirstScreen = !calm.matches && scrollY < layout.height * 0.3;
-    const isGreeting = isOnFirstScreen && this.services.standIn.isShown();
-    if (isGreeting) {
-      drives.greet(performance.now());
-    } else if (isOnFirstScreen) {
-      drives.arrive();
-      page.canvas.animate([{ opacity: 0 }, { opacity: 1 }], 300);
+    const { journey, loading } = this.services;
+    this.entrance = entrance({
+      isHeld: loading.isGoingOn(),
+      canOpen: layout.drawing !== null,
+      isCalm: calm.matches,
+      scrolled: scrollY / layout.height,
+    });
+    this.draw(); // Also before an opening: the horn gets its place here, over the parked jeepney.
+    if (this.entrance === 'opening') {
+      drives.open();
+      this.draw();
     }
-    this.draw();
-    if (isGreeting) {
-      rock(0.18); // Not before: the springs are at rest in the first picture.
-    }
-    this.services.journey.note(placeAt(scrollY));
+    page.root.classList.add('ready');
+    journey.note(placeAt(scrollY));
   }
 
-  /** From now on it follows the visitor. */
+  /** From now on it moves, and follows the visitor. The page is open. */
   start(): void {
+    const { drives, page, signal } = this;
+    if (this.entrance === 'opening') {
+      attendOpening(page, drives, signal);
+    } else if (this.entrance === 'greeting') {
+      drives.greet(performance.now());
+      rock(0.18);
+      if (!this.services.standIn.isShown()) {
+        page.canvas.animate([{ opacity: 0 }, { opacity: 1 }], 300);
+      }
+    }
     this.loop.start();
-    this.page.root.classList.add('ready');
     this.wake(2000);
   }
 
@@ -200,6 +217,20 @@ export class Engine implements RunningRide {
     return `${calls} calls, ${triangles} triangles`;
   }
 
+  /** Shows the opening after so many milliseconds, for stills. */
+  film(milliseconds: number): void {
+    const frame = 1000 / 60;
+    this.loop.stop();
+    settle();
+    this.drives.open();
+    this.draw();
+    for (let ms = 0; ms < milliseconds; ms += frame) {
+      const gap = Math.min(frame, milliseconds - ms);
+      this.drives.step(ms, gap);
+      this.draw(gap / 1000);
+    }
+  }
+
   /** Draws only the picture, and returns the moment that it shows. */
   private drawPicture(dt = 0): Frame {
     const { drives, scenery, toys, visitor } = this;
@@ -220,11 +251,14 @@ export class Engine implements RunningRide {
 
   /** One frame of the loop. Says whether something is still moving. */
   private drive(now: number, gap: number): boolean {
-    const { sharp } = this;
+    const { drives, sharp, visitor } = this;
     const { gl } = this.stage;
-    sharp.watch(gap);
-    if (gl.getPixelRatio() !== sharp.ratio()) {
-      gl.setPixelRatio(sharp.ratio());
+    const isOpening = drives.opening !== null;
+    if (!isOpening) {
+      sharp.watch(gap);
+      if (gl.getPixelRatio() !== sharp.ratio()) {
+        gl.setPixelRatio(sharp.ratio());
+      }
     }
     const dt = clamp(gap / 1000, 0.001, 0.05);
 
@@ -236,16 +270,18 @@ export class Engine implements RunningRide {
       layout.scroll = goal;
     }
 
-    this.visitor.follow(dt);
-    this.drives.step(now);
+    if (!isOpening) {
+      visitor.follow(dt);
+    }
+    drives.step(now, gap);
     this.draw(calm.matches ? 0 : dt);
-    return layout.scroll !== goal || isSwaying() || this.drives.isBusy(now);
+    return layout.scroll !== goal || isSwaying() || drives.isBusy(now);
   }
 }
 
-/** Whatever is fading in or out on the page is there, or gone, at once. */
-function finishFades(): void {
-  for (const animation of document.getAnimations()) {
+/** Whatever is fading in or out in this section is there, or gone, at once. */
+function finishFades(section: HTMLElement): void {
+  for (const animation of section.getAnimations({ subtree: true })) {
     if (animation instanceof CSSTransition) {
       animation.finish();
     }

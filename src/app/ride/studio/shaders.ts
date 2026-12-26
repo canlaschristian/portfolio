@@ -1,4 +1,5 @@
 import { ShaderChunk, type MeshStandardMaterial } from 'three';
+import { FADE_AHEAD, GLOW } from './opening-light';
 import { STUDIO_LIGHT } from './studio-light.glsl';
 import { NEUTRAL_TONE_MAPPING } from './tone-mapping.glsl';
 import { uniforms } from './uniforms';
@@ -70,6 +71,8 @@ export function lit<M extends MeshStandardMaterial>(material: M, bend = 0): M {
       'normal = warp( normal );',
       shader.fragmentShader,
     );
+    shader.fragmentShader = addAfter('opaque_fragment', GLOW, shader.fragmentShader);
+    shader.fragmentShader = addAfter('colorspace_fragment', FADE_AHEAD, shader.fragmentShader);
   };
   // The name by which Three.js finds the finished program again.
   material.customProgramCacheKey = () => 'lit';

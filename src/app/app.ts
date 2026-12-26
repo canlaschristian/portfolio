@@ -1,4 +1,5 @@
-import { Component, afterNextRender, inject } from '@angular/core';
+import { Component, ViewEncapsulation, afterNextRender, inject } from '@angular/core';
+import { LoadingScreen } from './layout/loading-screen/loading-screen';
 import { Menu } from './layout/menu/menu';
 import { ShortVersion } from './layout/short-version/short-version';
 import { Ride } from './ride/ride';
@@ -16,8 +17,21 @@ import { Journey } from './shared/journey';
  */
 @Component({
   selector: 'app-root',
-  imports: [Contact, Experience, Hero, Menu, Projects, Ride, Services, ShortVersion, Tools],
+  imports: [
+    Contact,
+    Experience,
+    Hero,
+    LoadingScreen,
+    Menu,
+    Projects,
+    Ride,
+    Services,
+    ShortVersion,
+    Tools,
+  ],
   templateUrl: './app.html',
+  styleUrl: './app.css',
+  encapsulation: ViewEncapsulation.None, // They are about the page around it as well.
 })
 export class App {
   protected readonly journey = inject(Journey);

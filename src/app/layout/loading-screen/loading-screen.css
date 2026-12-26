@@ -1,0 +1,228 @@
+/* The number counts in whole steps, by way of a transition. */
+@property --percent {
+  syntax: '<integer>';
+  inherits: false;
+  initial-value: 0;
+}
+
+/*
+ * In this font the 1 is narrower. With some hair spaces around it the number does not wobble, up to
+ * the 100, which stays.
+ */
+@counter-style equally-wide {
+  system: numeric;
+  symbols: '0' '\200a\200a 1\200a\200a' '2' '3' '4' '5' '6' '7' '8' '9';
+  range: 0 99;
+}
+
+/* Over everything else, up to the edges of the window. Nothing sticks out when it leaves. */
+:host {
+  position: fixed;
+  z-index: 6;
+  inset: 0 0 auto;
+  height: 100vh;
+  overflow: clip;
+  pointer-events: none;
+  /* It stays until it has been pulled away. */
+  visibility: hidden;
+  transition: visibility 0s 0.6s;
+}
+
+.screen {
+  /* All sizes hang on this one: how many pixels a centimetre of the jeepney takes up. */
+  --u: min((100vw - 40px) / 932, 0.085vh);
+  /* The jeepney, the road and the words, in the middle of what a phone shows below its address bar. */
+  --top: calc((100svh - 702 * var(--u) - 6px) / 2);
+
+  width: 100vw;
+  height: 100%;
+  background: var(--teal);
+  color: var(--cream);
+  /* The jeepney has started, and pulls it away. */
+  transform: translateX(100%);
+  transition: transform 0.47s 0.1s cubic-bezier(0.6, 0, 0.35, 1);
+}
+
+/*
+ * On a slow line the page comes in pieces, and the first one may end in the middle of the drawing.
+ * The number comes last: until then there is only the colour.
+ */
+.screen:not(:has(.percent)) > * {
+  visibility: hidden;
+}
+
+/*
+ * Each of the three is fixed to the window, as the live jeepney is, and a layer of its own. The live
+ * one goes between them: it lies on 2 as well as the drawing, but comes later on the page.
+ */
+app-boarding {
+  position: fixed;
+  z-index: 2;
+  top: var(--top);
+  left: calc(50vw - 466 * var(--u));
+}
+
+.road,
+.message {
+  position: fixed;
+  z-index: 4;
+  left: 0;
+  width: 100vw;
+  will-change: translate;
+}
+
+/* The road line, and the ground under it. That hides whatever is still waiting behind it. */
+.road {
+  top: calc(var(--top) + 262 * var(--u));
+  height: 6px;
+}
+
+.road::before,
+.road::after {
+  content: '';
+  position: absolute;
+  top: 0;
+}
+
+/*
+ * The ground. Its upper edge, under the line, is a little off the pixels from the beginning. For
+ * the first one like that some browsers need a moment, which would be seen in the opening.
+ */
+.road::before {
+  inset-inline: 0;
+  height: 100vh;
+  background: var(--teal);
+  translate: 0 0.3px;
+  will-change: translate;
+}
+
+/* As long as the word below it, until the opening stretches it. */
+.road::after {
+  inset-inline: calc(50% - 466 * var(--u));
+  height: 100%;
+  background: var(--mango);
+  transform-origin: top;
+  scale: var(--long, 1) var(--thick, 1);
+  will-change: scale;
+}
+
+.message {
+  top: calc(var(--top) + 302 * var(--u) + 6px);
+  display: grid;
+  justify-items: center;
+  gap: calc(40 * var(--u));
+}
+
+/*
+ * The opening. The screen itself is no layer any more, so its three parts go between those of the
+ * page: the drawing under the live jeepney, the road over the text.
+ */
+:host-context(.opening) {
+  position: absolute;
+  z-index: auto;
+  visibility: visible;
+  transition: none;
+}
+
+:host-context(.opening) .screen {
+  background: none;
+  transform: none;
+  transition: none;
+}
+
+:host-context(.opening) .road {
+  translate: 0 var(--sunk);
+  pointer-events: auto;
+}
+
+:host-context(.opening) .message {
+  --aside: -23vw;
+
+  translate: calc(var(--fall) * var(--aside)) calc(var(--fall) * 60vh);
+}
+
+@media not ((min-aspect-ratio: 1/1) and (min-width: 800px)) {
+  :host-context(.opening) .message {
+    --aside: -28vw;
+  }
+}
+
+/* Not in a low window, such as a phone that is turned meanwhile: that one shows the plain page. */
+@media (min-height: 520px) {
+  :host-context(.loading) {
+    position: fixed;
+    z-index: 6;
+    pointer-events: auto;
+    touch-action: none;
+    visibility: visible;
+    transition: none;
+  }
+
+  :host-context(.loading) .screen {
+    background: var(--teal);
+    transform: none;
+    transition: none;
+  }
+
+  /*
+   * The page behind it is ready. Nobody can see the difference, but the browser may not leave out
+   * what is behind something that is not quite opaque: it paints the page, and has it at hand.
+   */
+  :host-context(.loading.ready) {
+    opacity: 0.999;
+  }
+}
+
+.headline {
+  width: calc(932 * var(--u));
+  overflow: visible;
+  fill: currentColor;
+  font: 900 300px var(--word-font);
+  text-transform: uppercase;
+}
+
+/*
+ * What has been reached for certain, and a little more: towards the next part the number goes up
+ * ever more slowly, so that it never seems to be stuck. `--ahead`: see `holdPage`.
+ */
+.percent {
+  --percent: calc(var(--reached) + var(--ahead, 0));
+
+  counter-reset: percent var(--percent);
+  /* `--enlarged`: how much larger than asked for this browser draws all letters. */
+  font: 900 calc(150 * var(--u) / var(--enlarged, 1)) / 0.8 var(--word-font);
+  color: var(--yellow);
+  transition: --percent 6s cubic-bezier(0.05, 0.75, 0.2, 1);
+}
+
+.percent::before {
+  content: counter(percent, equally-wide) '%';
+}
+
+:host(.full) .percent {
+  --ahead: 0;
+
+  transition: --percent 0.17s linear;
+}
+
+/* Whoever wants less motion sees the screen fade, and the jeepney parked where it belongs. */
+@media (prefers-reduced-motion: reduce) {
+  :host {
+    opacity: 0;
+    transition:
+      opacity 0.2s,
+      visibility 0s 0.2s !important;
+  }
+
+  :host-context(.loading) {
+    opacity: 1;
+  }
+
+  .screen {
+    transform: none;
+  }
+
+  .percent {
+    --ahead: 0;
+  }
+}

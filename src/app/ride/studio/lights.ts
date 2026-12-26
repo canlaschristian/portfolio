@@ -4,11 +4,12 @@ import { bulbs } from './bulbs';
 import { mirrorGround } from './ground-colour';
 import { groundLight } from './ground-light';
 import { lamps } from './lamps';
+import { followLight } from './opening-light';
 import { sunlight } from './sun';
 import { uniforms } from './uniforms';
 
 /** All the light of the ride: from mid-morning to the evening, and at night in the last scene. */
-export function lights({ scene }: Stage, jeepney: Jeepney): { update(f: Frame): void } {
+export function lights({ gl, scene }: Stage, jeepney: Jeepney): { update(f: Frame): void } {
   const parts = [sunlight(scene), groundLight(jeepney), lamps(jeepney), bulbs(jeepney)];
   return {
     update(f) {
@@ -17,6 +18,7 @@ export function lights({ scene }: Stage, jeepney: Jeepney): { update(f: Frame): 
       }
       lightStudio(f);
       mirrorGround(f);
+      followLight(gl, f.opening);
     },
   };
 }

@@ -1,106 +1,128 @@
 import { clamp, lerp, smoothstep } from './maths';
-import { ARRIVE } from './route';
+import { STOP } from './opening';
 
-/** A drive that the jeepney makes by itself, not because somebody scrolls. */
-interface Drive {
-  /** How far away it starts, in metres. */
-  readonly from: number;
-  readonly milliseconds: number;
-  /** How gently it stops. */
-  readonly easing: number;
-}
-
-/** Out of the distance on to the first screen. */
-const ARRIVAL: Drive = { from: ARRIVE, milliseconds: 2400, easing: 2 };
-
-/** The last half metre on to its mark at the last stop. */
-const HALT: Drive = { from: 0.55, milliseconds: 800, easing: 2 };
+/** The last half metre on to its mark at the last stop: how many metres, and how long they take. */
+const HALT = { metres: 0.55, milliseconds: 800 };
 
 /** How long the bar of light takes that runs along the steel. */
 const SWEEP = 1400;
 
-/** The drives of the jeepney, and what its lights do on them. */
+/** How long the jeepney flashes its headlights to say hello. */
+const HELLO = 640;
+
+/**
+ * The opening goes on by this much in one frame at the most, in milliseconds: it does not skip what
+ * the visitor could not see while the browser was busy. But it falls behind by no more than `LAG`
+ * altogether. So a computer that is slow all the time shows fewer pictures, not a slower film.
+ */
+const LONGEST = 50;
+const LAG = 600;
+
+/** How many times faster the opening gets when the visitor wants to go on. */
+const HURRY = 5;
+
+/** What the jeepney does by itself, not because somebody scrolls, and what its lights do then. */
 export class Drives {
-  private drive: Drive | null = null;
-  /** The clock starts with the first frame that is really drawn. */
-  private startedAt: number | null = null;
+  private time: number | null = null;
+  private pace = 1;
+  /** How much further the opening may still fall behind, in milliseconds. */
+  private lag = LAG;
+  /** Whether it rolls on to its mark, and since when: the clock starts with the first frame. */
+  private isRolling = false;
+  private rollsSince: number | null = null;
+  private metres = 0;
   private sweepAt = Infinity;
-  private metAt = -Infinity;
+  private helloAt = -Infinity;
 
-  /** Metres still to go; 0 when it stands on its mark. */
-  left = 0;
-
-  arrive(): void {
-    this.start(ARRIVAL);
+  /** How far the opening is, in milliseconds, or `null` when there is none; see `opening.ts`. */
+  get opening(): number | null {
+    return this.time;
   }
 
+  /** Metres still to go to the mark at the last stop; 0 when it stands there. */
+  get left(): number {
+    return this.metres;
+  }
+
+  /** The loading screen turns into the first screen. */
+  open(): void {
+    this.time = 0;
+    this.pace = 1;
+    this.lag = LAG;
+  }
+
+  /** The visitor wants to go on: the opening makes haste, but nothing jumps. */
+  hurry(): void {
+    this.pace = HURRY;
+  }
+
+  /** There is no opening any more, wherever it was. */
+  skipOpening(): void {
+    this.time = null;
+  }
+
+  /** At the last stop it rolls on to its mark. */
   halt(): void {
-    this.start(HALT);
+    this.isRolling = true;
+    this.rollsSince = null;
+    this.metres = HALT.metres;
   }
 
-  /** The live jeepney takes the place of its picture: it flashes its headlights instead of driving in. */
+  /** The live jeepney takes the place of its picture. */
   greet(now: number): void {
-    this.metAt = now;
+    this.helloAt = now + 150;
     this.sweepAt = now + 500;
   }
 
+  /** It stands on its mark. */
   stop(): void {
-    this.drive = null;
-    this.left = 0;
+    this.skipOpening();
+    this.isRolling = false;
+    this.metres = 0;
   }
 
-  /** Moves on to the time `now`. */
-  step(now: number): void {
-    const { drive } = this;
-    if (!drive) {
-      return;
-    }
-    if (this.startedAt === null) {
-      this.startedAt = now;
-      if (drive === ARRIVAL) {
-        this.sweepAt = now + 1750;
+  /** Moves on to the time `now`. `gap`: how long ago the last frame was. Both in milliseconds. */
+  step(now: number, gap: number): void {
+    if (this.time !== null) {
+      const lost = clamp(gap - LONGEST, 0, this.lag);
+      this.lag -= lost;
+      this.time += (gap - lost) * this.pace;
+      if (this.time >= STOP) {
+        this.stop();
+        this.helloAt = now;
       }
     }
-    const k = clamp((now - this.startedAt) / drive.milliseconds);
-    this.left = drive.from * (1 - k) ** drive.easing;
-    if (k >= 1) {
-      this.stop();
+    if (this.isRolling) {
+      this.rollsSince ??= now;
+      const k = clamp((now - this.rollsSince) / HALT.milliseconds);
+      this.metres = HALT.metres * (1 - k) ** 2;
+      if (k >= 1) {
+        this.stop();
+      }
     }
   }
 
   /** Whether there is something to be seen that does not depend on scrolling. */
   isBusy(now: number): boolean {
     const isSweeping = now > this.sweepAt - 1500 && now < this.sweepAt + SWEEP;
-    return this.drive !== null || isSweeping;
+    const isSayingHello = now < this.helloAt + HELLO;
+    return this.time !== null || this.isRolling || isSweeping || isSayingHello;
   }
 
   /**
-   * As it stops, one bar of light runs along the steel, once: metres from the middle of the
-   * jeepney, or -99 while there is none.
+   * One bar of light runs along the steel, once: metres from the middle of the jeepney, or -99 while
+   * there is none.
    */
   sweep(now: number): number {
     const k = (now - this.sweepAt) / SWEEP;
     return k > 0 && k < 1 ? lerp(-12, 1, k) : -99;
   }
 
-  /** How bright the headlights are: on the way in they shine from afar, then flash twice. */
+  /** How bright the headlights are, 0 to 1: they say hello with two flashes. */
   headlights(now: number): number {
-    const { left } = this;
-    if (left > 0) {
-      const afar = smoothstep(13, 24, left);
-      const first = smoothstep(7.6, 7, left) * (1 - smoothstep(6.4, 5.9, left));
-      const second = smoothstep(5.3, 4.8, left) * (1 - smoothstep(4.2, 3.7, left));
-      return afar + first + second;
-    }
-    const t = now - this.metAt;
-    const first = smoothstep(150, 210, t) * (1 - smoothstep(330, 420, t));
-    const second = smoothstep(480, 540, t) * (1 - smoothstep(700, 790, t));
+    const t = now - this.helloAt;
+    const first = smoothstep(0, 60, t) * (1 - smoothstep(180, 270, t));
+    const second = smoothstep(330, 390, t) * (1 - smoothstep(550, HELLO, t));
     return first + second;
-  }
-
-  private start(drive: Drive): void {
-    this.drive = drive;
-    this.startedAt = null;
-    this.left = drive.from;
   }
 }
