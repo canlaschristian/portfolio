@@ -32,7 +32,7 @@ The ride counts on these numbers: three services, sixteen tools, five jobs, thre
 
 The rest of the text is in the section it belongs to, in the `.html` files under `src/app/sections/`. Some of it stands in more than one place, so change it everywhere at once:
 
-- "3+ years": `sections/hero/hero.html` and `layout/short-version/short-version.html`
+- "4+ years of experience": `sections/hero/hero.html` and `layout/short-version/short-version.html`
 - "Full-stack .NET developer": the same two, and `src/index.html`
 - "Metro Manila, GMT+8. Available for freelance and full-time work": all of these, and `sections/contact/contact.html`
 

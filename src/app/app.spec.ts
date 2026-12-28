@@ -42,6 +42,15 @@ describe('App', () => {
     expect(all('.project h3').map(textOf)).toEqual(PROJECTS.map(({ title }) => title));
   });
 
+  it('gives the same years of experience on the first screen and in the short version', () => {
+    const [first, short] = ['#top', 'dialog'].map((place) =>
+      textOf(page.querySelector(place)!).match(/\d+\+ years of experience/g),
+    );
+
+    expect(first).toHaveLength(1);
+    expect(short).toEqual(first);
+  });
+
   it('has a target for every link that stays on the page', () => {
     const links = all('a[href^="#"]').map((link) => link.getAttribute('href')!.slice(1));
 
